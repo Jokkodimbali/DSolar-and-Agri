@@ -8,7 +8,7 @@
         </div>
         <h1 class="font-display text-4xl font-extrabold sm:text-5xl">Contactez-nous</h1>
         <p class="mt-4 text-base text-slate-300 sm:text-lg">
-          Notre équipe est disponible du lundi au vendredi, de 8h à 18h (WAT). Réponse garantie sous 24h.
+          Notre équipe est disponible du lundi au vendredi de 8h à 18h et le samedi de 9h à 14h (heure de Dakar). Réponse garantie sous 24h.
         </p>
       </div>
     </section>
@@ -71,7 +71,7 @@
             </div>
 
             <div>
-              <label class="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
+              <label class="mb-1.5 block text-sm font-semibold text-slate-700">E-mail</label>
               <div class="relative">
                 <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
@@ -195,24 +195,7 @@
                 class="flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-semibold text-brand-600 hover:underline"
               >
                 <ExternalLinkIcon class="h-3.5 w-3.5" />
-                Ouvrir dans Maps
-              </a>
-            </div>
-          </div>
-
-          <!-- Social links -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5">
-            <p class="text-sm font-bold text-slate-900">Réseaux sociaux</p>
-            <div class="mt-3 flex gap-3">
-              <a
-                v-for="social in socials"
-                :key="social.label"
-                :href="social.href"
-                target="_blank"
-                :title="social.label"
-                class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600"
-              >
-                <component :is="social.icon" class="h-4 w-4" />
+                Ouvrir dans Google Maps
               </a>
             </div>
           </div>
@@ -263,10 +246,6 @@ import {
   ClockIcon,
   ExternalLinkIcon,
   HelpCircleIcon,
-  LinkedinIcon,
-  TwitterIcon,
-  FacebookIcon,
-  InstagramIcon,
   ShieldCheckIcon,
   BanknoteIcon,
 } from 'lucide-vue-next';
@@ -305,7 +284,7 @@ const submitForm = async () => {
     return;
   }
   if (!isValidEmail(form.email)) {
-    errorMsg.value = 'Veuillez saisir une adresse email valide.';
+    errorMsg.value = 'Veuillez saisir une adresse e-mail valide.';
     return;
   }
   if (form.phone.trim() && !isValidPhoneNumber(form.phone)) {
@@ -359,7 +338,7 @@ const googleMapsUrl = computed(
 );
 
 const contactInfos = computed(() => [
-  { icon: MailIcon, label: 'Email', value: company.value.email },
+  { icon: MailIcon, label: 'E-mail', value: company.value.email },
   { icon: PhoneIcon, label: 'Téléphone / WhatsApp', value: company.value.phone },
   { icon: ShieldCheckIcon, label: 'N.I.N.E.A', value: company.value.ninea },
   { icon: ShieldCheckIcon, label: 'RC', value: company.value.rc },
@@ -371,13 +350,6 @@ const hours = [
   { day: 'Lundi – Vendredi', hours: '08h00 – 18h00', open: true },
   { day: 'Samedi', hours: '09h00 – 14h00', open: true },
   { day: 'Dimanche', hours: 'Fermé', open: false },
-];
-
-const socials = [
-  { icon: LinkedinIcon, label: 'LinkedIn', href: '#' },
-  { icon: TwitterIcon, label: 'Twitter / X', href: '#' },
-  { icon: FacebookIcon, label: 'Facebook', href: '#' },
-  { icon: InstagramIcon, label: 'Instagram', href: '#' },
 ];
 
 const faqs = [

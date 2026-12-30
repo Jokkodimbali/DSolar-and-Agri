@@ -6,7 +6,7 @@
         <div class="p-8 md:p-12">
           <div class="mb-10">
             <h1 class="font-display text-4xl font-extrabold text-slate-900 tracking-tight">Créer un compte</h1>
-            <p class="mt-3 text-slate-500 font-medium">Rejoignez la plus grande marketplace solaire d'Afrique de l'Ouest.</p>
+            <p class="mt-3 text-slate-500 font-medium">Créez votre compte pour commander et suivre vos devis.</p>
           </div>
 
           <!-- Inline error -->
@@ -42,7 +42,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <label class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email professionnel</label>
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Adresse e-mail</label>
               <input 
                 v-model="form.email" 
                 type="email" 
@@ -111,7 +111,7 @@
             <ul class="space-y-4">
               <li class="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
-                Accès aux meilleurs installateurs certifiés
+                Un devis officiel dès la commande
               </li>
               <li class="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
@@ -186,7 +186,7 @@ const submit = async () => {
     return;
   }
   if (!isValidEmail(form.email)) {
-    errorMsg.value = 'Veuillez saisir une adresse email valide.';
+    errorMsg.value = 'Veuillez saisir une adresse e-mail valide.';
     return;
   }
   if (!hasMinTrimmedLength(form.password, 8)) {

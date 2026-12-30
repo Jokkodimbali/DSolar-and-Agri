@@ -1,5 +1,5 @@
 export const COMPANY = {
-  legalName: 'D-SOLAR AND AGRI',
+  legalName: 'D-Solar and Agri SUARL',
   displayName: 'D-Solar and Agri',
   addressLine1: 'Ville de Passy, Département de Foundiougne',
   addressLine2: 'En face du grand Marché, BP 5008',
@@ -8,10 +8,10 @@ export const COMPANY = {
     lat: 13.98795,
     lng: -16.25934,
   },
-  capital: '10 millions de FCFA',
+  capital: '1 million de FCFA',
   phone: '+221 77 792 5804',
   whatsapp: '+221 77 792 5804',
-  email: 'ibrahima_dia@outlook.com',
+  email: 'd-solarandagri@outlook.com',
   ninea: '012685254',
   rc: 'SN FTK 2025 B 2072',
 } as const;

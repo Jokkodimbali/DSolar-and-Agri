@@ -30,7 +30,7 @@ Les produits, les prix, le stock, les ventes, les clients, les paiements et les 
 - Réalisations de l'entreprise en vidéo.
 - Favoris et calculateur solaire.
 - Création de compte et connexion JWT.
-- Panier et commande sans paiement en ligne. Aucun bouton n'ajoute actuellement un produit au panier : les fiches renvoient vers WhatsApp.
+- Panier et commande sans paiement en ligne : les fiches produit ont les boutons « Ajouter au panier » et « Contacter sur WhatsApp ». Les kits sont vendus sur devis uniquement.
 - Tableau de bord, profil, adresses, notifications et suivi des commandes, avec le devis puis la facture de D-Solar ERP en PDF.
 - Pages de contact, préambule et informations légales.
 

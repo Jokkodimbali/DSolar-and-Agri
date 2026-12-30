@@ -18,7 +18,7 @@
 
       <form @submit.prevent="submit" class="space-y-6">
         <div class="space-y-1.5">
-        <label for="login-email" class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email</label>
+        <label for="login-email" class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">E-mail</label>
           <input 
             id="login-email"
             v-model="form.email" 
@@ -114,7 +114,7 @@ const submit = async () => {
   errorMsg.value = '';
 
   if (!isValidEmail(form.email)) {
-    errorMsg.value = 'Veuillez saisir une adresse email valide.';
+    errorMsg.value = 'Veuillez saisir une adresse e-mail valide.';
     return;
   }
   if (!hasMinTrimmedLength(form.password, 8)) {
@@ -133,7 +133,7 @@ const submit = async () => {
   } catch (err: unknown) {
     errorMsg.value = extractApiErrorMessage(
       err,
-      'Email ou mot de passe incorrect.',
+      'E-mail ou mot de passe incorrect.',
     );
   } finally {
     loading.value = false;

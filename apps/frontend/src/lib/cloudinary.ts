@@ -46,12 +46,9 @@ export const uploadFileWithMetadata = async (
       publicId: typeof response.data.public_id === 'string' ? response.data.public_id : null,
     };
   } catch (error: unknown) {
-    const message = extractApiErrorMessage(
-      error,
-      "Erreur lors de l'envoi du fichier vers Cloudinary.",
-    );
-    console.error('Cloudinary upload error details:', message);
-    throw new Error(`Erreur Cloudinary: ${message}`);
+    // Le détail (souvent en anglais) reste dans la console.
+    console.error('Cloudinary upload error details:', extractApiErrorMessage(error, String(error)));
+    throw new Error('L’envoi du fichier a échoué. Vérifiez le fichier et votre connexion, puis réessayez.');
   }
 };
 

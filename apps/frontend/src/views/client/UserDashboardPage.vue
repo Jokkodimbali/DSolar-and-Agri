@@ -15,7 +15,7 @@
     </div>
 
     <!-- Stats Grid -->
-    <div class="grid gap-5 sm:grid-cols-3">
+    <div class="grid gap-5 sm:grid-cols-2">
       <div
         v-for="stat in stats"
         :key="stat.label"
@@ -185,18 +185,11 @@ const stats = ref([
     description: 'Total des commandes passées',
   },
   {
-    label: 'Économies',
-    value: '0 FCFA',
-    icon: ZapIcon,
-    color: 'bg-emerald-50 text-emerald-600',
-    description: 'Estimation économie énergie',
-  },
-  {
     label: 'Assistance',
     value: '6j/7',
     icon: HelpCircleIcon,
     color: 'bg-purple-50 text-purple-600',
-    description: 'Support client disponible',
+    description: 'Notre équipe vous répond',
   },
 ]);
 
@@ -254,14 +247,6 @@ onMounted(async () => {
     orders.value = list;
 
     stats.value[0].value = String(list.length);
-
-    const totalSpent = list.reduce(
-      (sum, o) => sum + Number(o.totalAmount || 0),
-      0,
-    );
-    if (totalSpent > 0) {
-      stats.value[1].value = formatCurrency(Math.floor(totalSpent * 0.3));
-    }
   } catch {
     // silently fail, UI already handles empty state
   } finally {

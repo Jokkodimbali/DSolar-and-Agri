@@ -5,6 +5,7 @@ import type { Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { PrismaService } from './prisma/prisma.service';
 import { AllExceptionsFilter } from './shared/filters/all-exceptions.filter';
+import { frenchValidationException } from './shared/filters/french-messages';
 import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
 
 const rootHealthPayload = () => ({
@@ -46,6 +47,7 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: frenchValidationException,
     }),
   );
   app.useGlobalInterceptors(new LoggingInterceptor());

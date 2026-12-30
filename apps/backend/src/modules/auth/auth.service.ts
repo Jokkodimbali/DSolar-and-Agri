@@ -30,7 +30,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthResponse> {
     const user = await this.usersService.findByEmail(dto.email);
     if (!user) {
-      throw new UnauthorizedException("Email ou mot de passe incorrect.");
+      throw new UnauthorizedException("E-mail ou mot de passe incorrect.");
     }
     this.assertUserIsActive(user);
     await this.assertValidCredentials(user.passwordHash, dto.password);
@@ -103,11 +103,11 @@ export class AuthService {
     password: string,
   ): Promise<void> {
     if (!passwordHash) {
-      throw new UnauthorizedException("Email ou mot de passe incorrect.");
+      throw new UnauthorizedException("E-mail ou mot de passe incorrect.");
     }
     const isValid = await this.passwordHasher.verify(passwordHash, password);
     if (!isValid) {
-      throw new UnauthorizedException("Email ou mot de passe incorrect.");
+      throw new UnauthorizedException("E-mail ou mot de passe incorrect.");
     }
   }
 

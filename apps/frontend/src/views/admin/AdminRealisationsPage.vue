@@ -192,12 +192,12 @@
                 />
                 <template v-if="uploadingVideo">
                   <Loader2Icon class="h-8 w-8 animate-spin text-brand-500" />
-                  <p class="text-sm font-bold text-brand-600">Upload de la vidéo en cours...</p>
+                  <p class="text-sm font-bold text-brand-600">Envoi de la vidéo en cours…</p>
                 </template>
                 <template v-else>
                   <UploadCloudIcon class="h-8 w-8 text-slate-500" />
                   <div>
-                    <p class="text-sm font-bold text-slate-700">Cliquez pour uploader une vidéo</p>
+                    <p class="text-sm font-bold text-slate-700">Cliquez pour ajouter une vidéo</p>
                     <p class="mt-1 text-xs text-slate-500">MP4, WebM ou MOV - max 50 Mo</p>
                   </div>
                 </template>
@@ -392,9 +392,9 @@ const handleVideoUpload = async (e: Event) => {
     const upload = await uploadVideo(file);
     form.videoUrl = upload.url;
     form.publicId = upload.publicId ?? undefined;
-    toast.success('Vidéo téléchargée avec succès.');
+    toast.success('Vidéo envoyée avec succès.');
   } catch (error) {
-    uploadError.value = extractApiErrorMessage(error, "Erreur lors de l'upload de la vidéo.");
+    uploadError.value = extractApiErrorMessage(error, "Erreur lors de l'envoi de la vidéo.");
     toast.error(uploadError.value);
   } finally {
     uploadingVideo.value = false;
@@ -404,7 +404,7 @@ const handleVideoUpload = async (e: Event) => {
 
 const handleSubmit = async () => {
   if (!form.videoUrl.trim()) {
-    toast.error('Veuillez uploader une vidéo.');
+    toast.error('Veuillez ajouter une vidéo.');
     return;
   }
 
@@ -421,7 +421,7 @@ const handleSubmit = async () => {
     showModal.value = false;
     await loadData();
   } catch (error) {
-    toast.error(extractApiErrorMessage(error, 'Impossible d enregistrer la realisation.'));
+    toast.error(extractApiErrorMessage(error, 'Impossible d’enregistrer la réalisation.'));
   } finally {
     submitting.value = false;
   }

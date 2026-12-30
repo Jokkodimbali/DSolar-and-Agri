@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { frenchMessage } from './french-messages';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -18,10 +19,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const payload =
+    const raw =
       exception instanceof HttpException
         ? exception.getResponse()
         : { message: 'Internal server error' };
+    const body = typeof raw === 'string' ? { message: raw } : (raw as { message?: unknown });
+    const payload = { ...body, message: frenchMessage(status, body.message) };
 
     console.error('[Exception]', {
       status,

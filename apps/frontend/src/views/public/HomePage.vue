@@ -5,7 +5,7 @@
     <section class="grid items-center gap-10 overflow-hidden rounded-4xl bg-ink px-8 py-14 text-white shadow-soft lg:grid-cols-[0.9fr_1.1fr] lg:px-14 lg:py-16">
       <div class="flex flex-col gap-6">
         <span class="section-label w-fit rounded-full border border-brand-700/40 bg-brand-900/60 px-3 py-1 text-brand-300">
-          Marketplace solaire · Afrique de l'Ouest
+          Solaire et agriculture · Sénégal
         </span>
 
         <h1 class="font-display text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl xl:text-[3.5rem]">
@@ -54,16 +54,6 @@
             loading="eager"
           />
         </div>
-        <!-- Floating stat card -->
-        <div class="absolute -bottom-4 -left-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur-md hidden sm:flex">
-          <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-500">
-            <SunIcon class="h-4 w-4 text-white" />
-          </div>
-          <div>
-            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Certifiés</p>
-            <p class="text-sm font-extrabold text-white">500+ produits</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -95,12 +85,12 @@
       </div>
     </section>
 
-    <!-- ── Produits populaires ────────────────────────────── -->
+    <!-- ── Derniers produits ────────────────────────────── -->
     <section>
       <SectionHeader
-        eyebrow="Best Sellers"
-        title="Produits populaires"
-        description="Les équipements les plus choisis par nos clients — performants, fiables et livrés rapidement."
+        eyebrow="Nouveautés"
+        title="Derniers produits"
+        description="Les derniers équipements ajoutés au catalogue."
       />
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <ProductCard v-for="product in featuredProducts" :key="product.id" :product="product" />
@@ -193,7 +183,7 @@ onMounted(async () => {
 const trustBadges = [
   { label: 'Devis et facture officiels', icon: ShieldCheckIcon },
   { label: 'Livraison rapide',  icon: TruckIcon },
-  { label: 'Support 6j/7',      icon: HeadphonesIcon },
+  { label: 'Assistance 6j/7',      icon: HeadphonesIcon },
 ];
 
 const categoryCards = computed(() =>
@@ -248,7 +238,7 @@ const categoryCards = computed(() =>
 const features = [
   {
     title: 'Produits certifiés',
-    desc: 'Chaque produit est vérifié par notre équipe avant publication sur la marketplace.',
+    desc: 'Chaque produit est vérifié par notre équipe avant publication sur le site.',
     icon: CheckCircleIcon,
   },
   {
@@ -263,17 +253,17 @@ const features = [
   },
   {
     title: 'Livraison rapide',
-    desc: 'Dakar en 24 h, régions en 3–5 jours. Suivi en temps réel de votre commande.',
+    desc: 'Dakar en 24 à 48 h, régions en 3 à 5 jours ouvrés. Suivez l’état de votre commande en ligne.',
     icon: TruckIcon,
   },
   {
-    title: 'Support dédié',
+    title: 'Assistance dédiée',
     desc: 'Une équipe technique disponible du lundi au samedi pour vous accompagner.',
     icon: HeadphonesIcon,
   },
   {
-    title: 'Avis vérifiés',
-    desc: "Des milliers d'avis clients authentiques pour vous aider à choisir.",
+    title: 'Avis clients',
+    desc: 'Lisez les avis laissés par les clients sur les fiches produits.',
     icon: StarIcon,
   },
 ];

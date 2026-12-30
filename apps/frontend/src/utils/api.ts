@@ -35,7 +35,7 @@ export const extractApiErrorMessage = (
     return fallback;
   }
 
-  if (error instanceof Error && error.message.trim()) {
+  if (!errorRecord.isAxiosError && error instanceof Error && error.message.trim()) {
     return error.message;
   }
 

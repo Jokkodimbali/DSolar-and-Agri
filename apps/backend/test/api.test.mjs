@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -258,6 +259,20 @@ test('produits, commandes, paiements, utilisateurs et mot de passe oublié ne se
   assert.equal(await stockOf(PANEL), 1);
 });
 
+test('le public sait si un produit est disponible, sans voir la quantité', async () => {
+  const id = '44444444-4444-4444-8444-444444444444';
+  await addProduct(id, 2);
+  const one = async () => (await call('GET', `/products/${id}`)).data;
+  assert.equal((await one()).inStock, true);
+  assert.equal('stock' in (await one()), false);
+  const listed = (await call('GET', '/products?limit=100')).data.data.find((p) => p.id === id);
+  assert.equal(listed.inStock, true);
+  assert.equal('stock' in listed, false);
+  await addProduct(id, 0);
+  assert.equal((await one()).inStock, false);
+  await prisma.product.delete({ where: { id } });
+});
+
 test('les paramètres publics ne donnent aucune coordonnée bancaire', async () => {
   const token = await admin('parametres@example.com');
   const { status, data } = await call('GET', '/settings/company');
@@ -273,6 +288,8 @@ test('limite de débit sur la connexion', async () => {
   const codes = [];
   for (let i = 0; i < 15; i++) codes.push((await call('POST', '/auth/login', { email: 'x@example.com', password: 'mauvaismdp1' }, null, same)).status);
   assert.ok(codes.includes(429), codes.join());
+  const blocked = await call('POST', '/auth/login', { email: 'x@example.com', password: 'mauvaismdp1' }, null, same);
+  assert.match(String(blocked.data.error.message), /Trop de tentatives/);
 });
 
 test('les notifications admin restent réservées aux admins', async () => {
@@ -295,4 +312,46 @@ test('bornes, 404, en-têtes et origines', async () => {
   assert.equal(res.headers.get('access-control-allow-origin'), null);
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+const ENGLISH = /\b(must|should|property|unauthorized|forbidden|cannot|not found|already|too many|internal server|validation failed|expected|required|invalid|unexpected|bad request)\b/i;
+
+test('tous les messages d’erreur sont en français', async () => {
+  const token = await admin('francais@example.com');
+  const client = await customer('francais-client@example.com');
+  const raw = await fetch(`${BASE}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '10.8.0.1' }, body: '{"email":' });
+  const answers = {
+    'route inconnue': await call('GET', '/route-inconnue'),
+    'sans connexion': await call('GET', '/orders/mine'),
+    'sans les droits': await call('PATCH', '/settings/company', { capital: 'x' }, client.accessToken),
+    'inscription fausse': await call('POST', '/auth/register', { firstName: 1, email: 'non', password: 'x', intrus: true }, null, nextIp()),
+    'paramètres faux': await call('PATCH', '/settings/company', { legalName: 5, latitude: 'nord' }, token),
+    'borne dépassée': await call('GET', '/products?limit=1000000'),
+    'produit absent': await call('GET', '/products/inconnu'),
+    'email déjà pris': await register('francais@example.com'),
+    'corps illisible': { status: raw.status, data: await raw.json() },
+  };
+  const english = [];
+  for (const [name, { status, data }] of Object.entries(answers)) {
+    assert.ok(status >= 400, `${name} : ${status}`);
+    const message = [data.error?.message].flat().join(' | ');
+    if (!message || message === 'undefined' || ENGLISH.test(message)) english.push(`${name} : ${message}`);
+  }
+  assert.deepEqual(english, []);
+});
+
+test('l’identité publiée est celle de D-Solar ERP', async () => {
+  const identity = async () => {
+    const { legalName, capital, email } = (await call('GET', '/settings/company')).data;
+    return { legalName, capital, email };
+  };
+  const expected = { legalName: 'D-Solar and Agri SUARL', capital: '1 million de FCFA', email: 'd-solarandagri@outlook.com' };
+  await prisma.companySettings.deleteMany();
+  assert.deepEqual(await identity(), expected);
+
+  // La base déjà en ligne porte les anciennes valeurs : la migration les corrige.
+  await prisma.companySettings.update({ where: { id: 'default' }, data: { legalName: 'D-SOLAR AND AGRI', capital: '10 millions de FCFA', email: 'ibrahima_dia@outlook.com' } });
+  const sql = readFileSync(`${root}prisma/migrations/20261230000300_company_identity_from_erp/migration.sql`, 'utf8');
+  for (const statement of sql.replace(/--.*$/gm, '').split(';').map((part) => part.trim()).filter(Boolean)) await prisma.$executeRawUnsafe(statement);
+  assert.deepEqual(await identity(), expected);
 });

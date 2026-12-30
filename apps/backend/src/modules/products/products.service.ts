@@ -10,6 +10,14 @@ import { PaginatedResponse } from "../../shared/pagination/paginated-response";
 import { ProductQueryDto } from "./dto/product-query.dto";
 import { SyncErpProductDto } from './dto/sync-erp-product.dto';
 
+/** La quantité en stock reste interne : le public sait seulement si le produit est disponible. */
+type PublicProduct = Omit<Product, 'stock'> & { inStock: boolean };
+
+const toPublicProduct = ({ stock, ...product }: Product): PublicProduct => ({
+  ...product,
+  inStock: stock > 0,
+});
+
 @Injectable()
 export class ProductsService {
   constructor(
@@ -180,12 +188,9 @@ export class ProductsService {
 
   async findAll(
     query: ProductQueryDto = {},
-  ): Promise<PaginatedResponse<Omit<Product, 'stock'>>> {
+  ): Promise<PaginatedResponse<PublicProduct>> {
     const result = await this.findAllWithStock(query);
-    return {
-      ...result,
-      data: result.data.map(({ stock: _stock, ...product }) => product),
-    };
+    return { ...result, data: result.data.map(toPublicProduct) };
   }
 
   private async findAllWithStock(
@@ -217,14 +222,13 @@ export class ProductsService {
     };
   }
 
-  async findOne(id: string): Promise<Omit<Product, 'stock'>> {
+  async findOne(id: string): Promise<PublicProduct> {
     const product = await this.prisma.product.findFirst({
       where: { id, isApproved: true },
     });
     if (!product) throw new NotFoundException('Produit introuvable.');
 
-    const { stock: _stock, ...publicProduct } = product;
-    return publicProduct;
+    return toPublicProduct(product);
   }
 
   /** Seules les catégories des produits publiés : le catalogue se gère dans D-Solar ERP. */
@@ -262,7 +266,7 @@ export class ProductsService {
   private normalizeCategory(category: string): string {
     const normalized = category.trim();
     if (!normalized) {
-      throw new BadRequestException('Category is required');
+      throw new BadRequestException('La catégorie est obligatoire.');
     }
     return normalized;
   }

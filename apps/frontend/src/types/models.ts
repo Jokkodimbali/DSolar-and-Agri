@@ -46,6 +46,8 @@ export type Product = {
   price: number;
   wattage: number;
   stock: number;
+  /** Le public ne reçoit pas la quantité, seulement la disponibilité. */
+  inStock: boolean;
   image: string | null;
   pdfUrl: string | null;
   specs: ProductSpec[];

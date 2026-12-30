@@ -1,7 +1,7 @@
 <template>
   <footer class="mt-auto bg-ink pt-16 pb-8 text-white">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-12 md:grid-cols-3">
 
         <!-- Brand -->
         <div class="space-y-5">
@@ -9,19 +9,8 @@
             <img src="/logos/d-solar-and-agri.svg" alt="D-Solar and Agri" class="h-16 w-auto rounded bg-white p-1" />
           </RouterLink>
           <p class="text-sm leading-relaxed text-slate-400">
-            La première marketplace dédiée aux solutions solaires en Afrique de l'Ouest. Nous connectons installateurs locaux et particuliers pour accélérer la transition énergétique.
+            D-Solar and Agri, à Passy : équipements solaires, agricoles, de plomberie et d’électricité pour vos projets au Sénégal.
           </p>
-          <div class="flex gap-3">
-            <a
-              v-for="s in socials"
-              :key="s.name"
-              :href="s.href"
-              :title="s.name"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 text-slate-500 transition hover:border-slate-700 hover:text-slate-300"
-            >
-              <component :is="s.icon" class="h-4 w-4" />
-            </a>
-          </div>
         </div>
 
         <!-- Plateforme -->
@@ -47,27 +36,6 @@
             </li>
           </ul>
         </div>
-
-        <!-- Newsletter -->
-        <div>
-          <h3 class="section-label mb-5 text-brand-400">Newsletter</h3>
-          <p class="mb-4 text-sm leading-relaxed text-slate-400">
-            Recevez nos conseils sur l'énergie solaire et nos promotions exclusives.
-          </p>
-          <form class="flex flex-col gap-2" @submit.prevent>
-            <input
-              type="email"
-              placeholder="votre@email.com"
-              class="rounded-xl border border-slate-800 bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition focus:border-brand-500 focus:bg-slate-800"
-            />
-            <button
-              type="submit"
-              class="rounded-xl bg-brand-600 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
-            >
-              S'abonner
-            </button>
-          </form>
-        </div>
       </div>
 
       <!-- Bottom bar -->
@@ -87,19 +55,6 @@
 
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
-import {
-  LinkedinIcon,
-  TwitterIcon,
-  FacebookIcon,
-  InstagramIcon,
-} from 'lucide-vue-next';
-
-const socials = [
-  { name: 'LinkedIn',  icon: LinkedinIcon,  href: '#' },
-  { name: 'Twitter',   icon: TwitterIcon,   href: '#' },
-  { name: 'Facebook',  icon: FacebookIcon,  href: '#' },
-  { name: 'Instagram', icon: InstagramIcon, href: '#' },
-];
 
 const platformLinks = [
   { label: 'Tous nos produits',    to: '/products' },

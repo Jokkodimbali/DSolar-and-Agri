@@ -16,7 +16,7 @@ export class RegisterDto {
   lastName!: string;
 
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
-  @IsEmail({}, { message: "L'adresse email n'est pas valide." })
+  @IsEmail({}, { message: "L'adresse e-mail n'est pas valide." })
   email!: string;
 
   @IsString({ message: 'Le mot de passe doit être un texte.' })

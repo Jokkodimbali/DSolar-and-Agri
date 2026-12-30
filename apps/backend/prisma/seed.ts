@@ -26,7 +26,7 @@ async function main() {
       email: SUPERADMIN_EMAIL,
       passwordHash,
       role: 'admin',
-      country: 'Senegal',
+      country: 'Sénégal',
       phone: SUPERADMIN_PHONE,
       isActive: true,
     },

@@ -113,8 +113,8 @@
                   <span class="font-bold tabular-nums">{{ formatPrice(cart.total) }} FCFA</span>
                </div>
                <div class="flex justify-between text-sm">
-                  <span class="text-slate-300 font-medium">Livraison Express</span>
-                  <span class="text-emerald-400 font-bold uppercase text-[10px] tracking-widest">Offerte</span>
+                  <span class="text-slate-300 font-medium">Livraison</span>
+                  <span class="text-emerald-400 font-bold text-xs">À convenir avec notre équipe</span>
                </div>
                <div class="flex justify-between items-end pt-2">
                   <p class="text-xs text-slate-300 font-bold uppercase tracking-widest">Total</p>
@@ -154,7 +154,7 @@
               {{ processing ? 'Envoi de la commande…' : 'Valider la commande' }}
             </button>
             <p class="mt-4 px-4 text-center text-[11px] leading-relaxed text-slate-300">
-              Aucun paiement en ligne : le règlement se fait avec notre équipe. En confirmant, vous acceptez nos conditions générales de vente et de protection des données.
+              Aucun paiement en ligne : le règlement se fait avec notre équipe. En confirmant, vous acceptez nos conditions générales d’utilisation et notre politique de confidentialité.
             </p>
           </div>
 

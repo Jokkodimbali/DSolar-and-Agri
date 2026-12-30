@@ -3,56 +3,56 @@ import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class UpdateCompanySettingsDto {
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'La raison sociale doit être un texte.' })
   legalName?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le nom affiché doit être un texte.' })
   displayName?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'La première ligne d’adresse doit être un texte.' })
   addressLine1?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'La deuxième ligne d’adresse doit être un texte.' })
   addressLine2?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le libellé de la carte doit être un texte.' })
   locationLabel?: string;
 
   @IsOptional()
   @Type(() => Number)
-  @IsNumber()
+  @IsNumber({}, { message: 'La latitude doit être un nombre.' })
   latitude?: number;
 
   @IsOptional()
   @Type(() => Number)
-  @IsNumber()
+  @IsNumber({}, { message: 'La longitude doit être un nombre.' })
   longitude?: number;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le capital doit être un texte.' })
   capital?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le téléphone doit être un texte.' })
   phone?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le numéro WhatsApp doit être un texte.' })
   whatsapp?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'L’adresse e-mail doit être un texte.' })
   email?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le NINEA doit être un texte.' })
   ninea?: string;
 
   @IsOptional()
-  @IsString()
+  @IsString({ message: 'Le registre de commerce doit être un texte.' })
   rc?: string;
 }

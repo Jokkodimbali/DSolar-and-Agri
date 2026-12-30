@@ -85,7 +85,7 @@ const identityFields: Array<{ key: EditableField; label: string; type?: string; 
   { key: 'ninea', label: 'N.I.N.E.A' },
   { key: 'rc', label: 'RC' },
   { key: 'capital', label: 'Capital' },
-  { key: 'email', label: 'Email du site', type: 'email' },
+  { key: 'email', label: 'E-mail du site', type: 'email' },
   { key: 'phone', label: 'Téléphone' },
   { key: 'whatsapp', label: 'WhatsApp' },
   { key: 'addressLine1', label: 'Adresse ligne 1', class: 'sm:col-span-2' },

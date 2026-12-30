@@ -30,7 +30,7 @@
           <input
             v-model="search"
             type="text"
-            placeholder="Rechercher par nom, email, sujet ou message..."
+            placeholder="Rechercher par nom, e-mail, sujet ou message..."
             class="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-brand-500 focus:bg-white"
           />
         </label>

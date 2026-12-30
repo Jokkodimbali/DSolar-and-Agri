@@ -58,7 +58,7 @@
           </h2>
           <div class="grid gap-6 md:grid-cols-2">
             <div class="space-y-1.5 md:col-span-2">
-              <label class="text-sm font-bold text-slate-700">Adresse Email</label>
+              <label class="text-sm font-bold text-slate-700">Adresse e-mail</label>
               <div class="relative">
                 <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input :value="auth.user?.email" type="email" disabled 
@@ -90,7 +90,7 @@
             <button
               type="button"
               class="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 transition hover:bg-brand-100"
-              @click="addresses.push({ label: 'Nouvelle adresse', line1: '', line2: '', city: '', region: '', country: 'Senegal', phone: '', isDefault: addresses.length === 0 })"
+              @click="addresses.push({ label: 'Nouvelle adresse', line1: '', line2: '', city: '', region: '', country: 'Sénégal', phone: '', isDefault: addresses.length === 0 })"
             >
               + Ajouter une adresse
             </button>
@@ -192,7 +192,7 @@ const addresses = ref<UserAddress[]>([
     line2: '',
     city: '',
     region: '',
-    country: 'Senegal',
+    country: 'Sénégal',
     phone: '',
     isDefault: true,
   },

@@ -54,7 +54,7 @@
         <p class="mt-2 text-sm text-slate-500">Puissance installée suggérée</p>
         <div class="mt-6 border-t border-white/10 pt-6">
           <p class="text-xs leading-relaxed text-slate-500">
-            {{ recommendedPanels }} panneaux 550W · Batterie {{ batteryCapacity }} kWh ·
+            {{ recommendedPanels }} panneaux {{ panelWattage }} W · Batterie {{ batteryCapacity }} kWh ·
             Onduleur hybride adapté. Estimation à titre indicatif.
           </p>
         </div>
@@ -70,18 +70,30 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import SectionHeader from './SectionHeader.vue';
+import { fetchProducts } from '../services/products';
 
 const dailyConsumption = ref(12);
 const sunHours = ref(5);
+
+// Le plus puissant panneau du catalogue (géré dans D-Solar ERP) ; 720 W tant qu'il n'est pas chargé.
+const panelWattage = ref(720);
+onMounted(async () => {
+  try {
+    const { data } = await fetchProducts({ category: 'panel', limit: 100 });
+    panelWattage.value = Math.max(0, ...data.map((panel) => panel.wattage)) || panelWattage.value;
+  } catch {
+    // catalogue injoignable : l'estimation garde la valeur par défaut
+  }
+});
 
 const recommendedPower = computed(() =>
   Math.max(1, Number(((dailyConsumption.value / sunHours.value) * 1.3).toFixed(1))),
 );
 const recommendedPanels = computed(() =>
-  Math.ceil((recommendedPower.value * 1000) / 550),
+  Math.ceil((recommendedPower.value * 1000) / panelWattage.value),
 );
 const batteryCapacity = computed(() =>
   Math.ceil(dailyConsumption.value * 1.2),

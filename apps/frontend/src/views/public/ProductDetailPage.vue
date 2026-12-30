@@ -20,7 +20,7 @@
         />
       </div>
 
-      <div class="flex flex-col">
+      <div class="flex min-w-0 flex-col">
         <div class="mb-6 space-y-4">
           <div class="flex items-center gap-3 flex-wrap">
             <span class="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 uppercase tracking-wider">
@@ -40,12 +40,12 @@
             <span class="text-xs text-slate-500 font-medium">({{ reviews.length }} avis)</span>
           </div>
 
-          <p class="text-base leading-relaxed text-slate-500">
-            {{ product.description || 'Solution solaire haute technologie optimisée pour les climats africains. Ce produit offre une efficacité énergétique maximale.' }}
+          <p class="whitespace-pre-line break-words text-base leading-relaxed text-slate-500">
+            {{ description }}
           </p>
         </div>
 
-        <div class="mb-8 grid gap-4 sm:grid-cols-3">
+        <div class="mb-8 grid gap-4" :class="product.wattage ? 'sm:grid-cols-2' : ''">
           <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
             <BanknoteIcon class="mx-auto h-5 w-5 text-slate-500 mb-2" />
             <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
@@ -65,47 +65,39 @@
             <p class="mt-1 text-xl font-extrabold text-slate-900">{{ product.wattage }}</p>
             <p class="text-[10px] font-bold text-slate-500">Watts</p>
           </div>
-          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
-            <ShieldCheckIcon class="mx-auto h-5 w-5 text-slate-500 mb-2" />
-            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Garantie</p>
-            <p class="mt-1 text-xl font-extrabold text-slate-900">2 ans</p>
-            <p class="text-[10px] font-bold text-emerald-700">Incluse</p>
-          </div>
         </div>
 
-        <div class="mb-8 space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-          <div class="flex items-center gap-2">
-             <InfoIcon class="h-4 w-4 text-brand-600" />
-             <h2 class="text-sm font-bold text-slate-900">Points clés</h2>
-          </div>
-          <ul class="grid gap-x-6 gap-y-3 sm:grid-cols-2 text-xs font-medium text-slate-600">
-            <li class="flex items-center gap-2"><CheckIcon class="h-3.5 w-3.5 text-emerald-500" />Rendement élevé > 20%</li>
-            <li class="flex items-center gap-2"><CheckIcon class="h-3.5 w-3.5 text-emerald-500" />Résistant à la chaleur</li>
-            <li class="flex items-center gap-2"><CheckIcon class="h-3.5 w-3.5 text-emerald-500" />Support technique Sénégal</li>
-            <li class="flex items-center gap-2"><CheckIcon class="h-3.5 w-3.5 text-emerald-500" />Installation rapide</li>
-          </ul>
-        </div>
-
-        <div v-if="!isKit" class="mt-auto flex gap-4">
-          <a
-            :href="productWhatsAppUrl"
-            target="_blank"
-            rel="noopener"
-            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-4 text-sm sm:px-6 font-bold text-white transition hover:bg-emerald-800 shadow-lg shadow-emerald-100 active:scale-95"
+        <div v-if="!isKit" class="mt-auto space-y-3">
+          <div class="flex gap-3">
+          <button
+            type="button"
+            @click="addToCart"
+            :disabled="!productState || !product.inStock"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 py-4 text-sm sm:px-6 font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none"
           >
-            <MessageCircleIcon class="h-5 w-5" />
-            Contacter sur WhatsApp
-          </a>
+            <ShoppingCartIcon class="h-5 w-5" />
+            {{ productState && !product.inStock ? 'Rupture de stock' : 'Ajouter au panier' }}
+          </button>
           <button
             @click="toggleFavorite"
             type="button"
             :aria-label="isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'"
             :aria-pressed="isFav"
             :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-500 hover:text-rose-500 hover:border-rose-200'"
-            class="flex h-14 w-14 items-center justify-center rounded-2xl border-2 transition active:scale-95"
+            class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 transition active:scale-95"
           >
             <HeartIcon class="h-6 w-6" :class="isFav ? 'fill-current text-rose-500' : ''" />
           </button>
+          </div>
+          <a
+            :href="productWhatsAppUrl"
+            target="_blank"
+            rel="noopener"
+            class="flex items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50 active:scale-95"
+          >
+            <MessageCircleIcon class="h-5 w-5" />
+            Contacter sur WhatsApp
+          </a>
         </div>
         <div v-else class="mt-auto space-y-4">
           <div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold leading-relaxed text-amber-900">
@@ -237,7 +229,7 @@
       <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
           <h2 class="font-display text-2xl font-extrabold text-slate-900">Avis clients</h2>
-          <p class="text-sm text-slate-500 mt-1">{{ reviews.length }} avis vérifiés</p>
+          <p class="text-sm text-slate-500 mt-1">{{ reviews.length }} avis</p>
         </div>
         <div v-if="reviews.length" class="flex items-center gap-1.5 text-amber-400">
           <StarIcon v-for="i in 5" :key="i" class="h-5 w-5" :class="i <= Math.round(avgRating) ? 'fill-current' : 'text-slate-200'" />
@@ -255,7 +247,7 @@
                 {{ (review.author?.firstName ?? 'C').charAt(0) }}
               </div>
               <div>
-                <p class="text-sm font-bold text-slate-900">{{ review.author?.firstName ?? 'Client vérifié' }}</p>
+                <p class="text-sm font-bold text-slate-900">{{ review.author?.firstName ?? 'Client' }}</p>
                 <div class="flex text-amber-400 mt-0.5">
                   <StarIcon v-for="i in 5" :key="i" class="h-3 w-3" :class="i <= (review.rating ?? 5) ? 'fill-current' : 'text-slate-200'" />
                 </div>
@@ -343,13 +335,14 @@ import { categoryLabel } from '../../utils/categories';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import {
-  ArrowLeftIcon, ZapIcon, BanknoteIcon, ShieldCheckIcon,
-  CheckIcon, HeartIcon, StarIcon,
-  InfoIcon, SunIcon, BatteryIcon, MonitorIcon, BoxIcon,
+  ArrowLeftIcon, ZapIcon, BanknoteIcon,
+  HeartIcon, StarIcon, ShoppingCartIcon,
+  SunIcon, BatteryIcon, MonitorIcon, BoxIcon,
   Loader2Icon, FileTextIcon, DownloadIcon, MailIcon, MessageCircleIcon
 } from 'lucide-vue-next';
 import { fetchProduct } from '../../services/products';
 import { fetchReviewsByProduct, submitReview as postReview } from '../../services/reviews';
+import { useCartStore } from '../../stores/cart';
 import { useFavoritesStore } from '../../stores/favorites';
 import { useAuthStore } from '../../stores/auth';
 import { useSettingsStore } from '../../stores/settings';
@@ -370,6 +363,7 @@ import {
 
 const route = useRoute();
 const router = useRouter();
+const cart = useCartStore();
 const favorites = useFavoritesStore();
 const auth = useAuthStore();
 const settingsStore = useSettingsStore();
@@ -390,6 +384,7 @@ const product = computed(
       price: 0,
       wattage: 0,
       stock: 0,
+      inStock: false,
       image: null,
       pdfUrl: null,
       specs: [],
@@ -408,7 +403,17 @@ const mailQuoteUrl = computed(() =>
   getKitQuoteMailUrl(product.value.name, settingsStore.company.email),
 );
 const FALLBACK_PDF_URL = '/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf';
-const documentationUrl = computed(() => product.value.pdfUrl || (isKit.value ? FALLBACK_PDF_URL : ''));
+// La fiche jointe au site décrit le seul kit de 10 kW.
+const isTenKwKit = computed(() => isKit.value && /10[ .]?000\s*wc|\b10([,.]0)?\s*kw/i.test(product.value.name));
+const documentationUrl = computed(() => product.value.pdfUrl || (isTenKwKit.value ? FALLBACK_PDF_URL : ''));
+// Le catalogue de l'ERP répète dans le texte la puissance et le lien de la fiche, déjà affichés plus bas.
+const description = computed(() => {
+  const { description: text, wattage, pdfUrl } = product.value;
+  let result = text;
+  if (wattage) result = result.replace(/^Puissance publiée\s*:.*$/gim, '');
+  if (pdfUrl) result = result.replace(/^Fiche technique\s*:\s*https?:\/\/\S+\s*$/gim, '');
+  return result.replace(/\n{3,}/g, '\n\n').trim();
+});
 const pdfPreviewFailed = ref(false);
 const avgRating = computed(() => {
   if (!reviews.value.length) return 0;
@@ -455,6 +460,17 @@ const showPdfIframe = computed(() => !isCloudinaryRawPdf.value && !isCloudinaryI
 watch(documentationUrl, () => {
   pdfPreviewFailed.value = false;
 });
+
+const addToCart = () => {
+  cart.add({
+    id: product.value.id,
+    name: product.value.name,
+    price: product.value.price,
+    image: product.value.image ?? undefined,
+    quantity: 1,
+  });
+  toast.success(`${product.value.name} ajouté au panier.`);
+};
 
 const toggleFavorite = () => {
   favorites.toggle({

@@ -35,7 +35,7 @@ export class PrismaReviewRepository implements IReviewRepository {
     ]);
     
     if (!product || !author) {
-      throw new NotFoundException('Product or author not found');
+      throw new NotFoundException('Produit ou auteur introuvable.');
     }
 
     if (await this.prisma.review.findFirst({ where: { productId, authorId: userId } })) {

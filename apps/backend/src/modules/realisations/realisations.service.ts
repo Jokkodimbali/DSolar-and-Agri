@@ -78,7 +78,7 @@ export class RealisationsService {
     });
 
     if (!realisation) {
-      throw new NotFoundException('Realisation not found');
+      throw new NotFoundException('Réalisation introuvable.');
     }
 
     return realisation;

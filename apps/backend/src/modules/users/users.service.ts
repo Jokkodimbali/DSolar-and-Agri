@@ -22,7 +22,7 @@ export class UsersService {
   async create(dto: CreateUserDto) {
     const existingUser = await this.userRepository.findByEmail(dto.email);
     if (existingUser) {
-      throw new ConflictException('Email already in use');
+      throw new ConflictException('Un compte existe déjà avec cette adresse e-mail.');
     }
 
     const passwordHash = await this.passwordHasher.hash(dto.password);
@@ -36,7 +36,7 @@ export class UsersService {
       dto.email,
       passwordHash,
       dto.role ?? UserRole.CLIENT,
-      dto.country ?? 'Senegal',
+      dto.country ?? 'Sénégal',
       dto.phone
     );
 
@@ -134,7 +134,7 @@ export class UsersService {
   private async getUserOrThrow(id: string): Promise<UserEntity> {
     const user = await this.userRepository.findById(id);
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException('Utilisateur introuvable.');
     }
     return user;
   }
@@ -171,7 +171,7 @@ export class UsersService {
       line2: address.line2?.trim() ?? '',
       city: address.city?.trim() ?? '',
       region: address.region?.trim() ?? '',
-      country: address.country?.trim() ?? 'Senegal',
+      country: address.country?.trim() ?? 'Sénégal',
       phone: address.phone?.trim() ?? '',
       isDefault:
         address.isDefault === true ||

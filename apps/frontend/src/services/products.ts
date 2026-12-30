@@ -38,6 +38,8 @@ const normalizeProduct = (raw: unknown): Product => {
     price: Number(record.price ?? 0),
     wattage: Number(record.wattage ?? 0),
     stock: Number(record.stock ?? 0),
+    // absent d'une ancienne API : le serveur vérifie de toute façon le stock à la commande
+    inStock: record.inStock !== false,
     image: typeof record.imageUrl === 'string' ? record.imageUrl : null,
     pdfUrl: typeof record.pdfUrl === 'string' ? record.pdfUrl : null,
     specs: normalizeSpecs(record.specs),

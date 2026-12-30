@@ -5,7 +5,7 @@ import { PaginationQueryDto } from '../../../shared/pagination/pagination-query.
 export class RealisationQueryDto extends PaginationQueryDto {
   @IsOptional()
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
-  @IsString({ message: 'La recherche doit etre un texte.' })
+  @IsString({ message: 'La recherche doit être un texte.' })
   @MaxLength(120, { message: 'La recherche est trop longue.' })
   search?: string;
 }

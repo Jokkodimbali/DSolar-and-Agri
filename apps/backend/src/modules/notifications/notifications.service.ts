@@ -190,7 +190,7 @@ export class NotificationsService {
       type: 'contact.received.admin',
       channel: 'email',
       recipient: adminRecipient(),
-      subject: `Nouveau message contact: ${params.subject}`,
+      subject: `Nouveau message de contact : ${params.subject}`,
       message: `Le contact ${params.name} (${params.email}) a envoyé un nouveau message. Identifiant: ${params.contactId}.`,
       metadata: { contactId: params.contactId },
     });

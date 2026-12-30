@@ -38,7 +38,7 @@ export class NotificationsController {
     @Headers('x-twilio-signature') signature?: string,
   ) {
     if (!this.notificationsService.isValidTwilioWebhook(signature, body)) {
-      throw new UnauthorizedException('Invalid Twilio signature');
+      throw new UnauthorizedException('Signature Twilio invalide.');
     }
 
     await this.notificationsService.updateSmsStatusFromTwilio(body);

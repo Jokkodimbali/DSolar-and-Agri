@@ -10,8 +10,8 @@ export class CreateContactDto {
   name!: string;
 
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
-  @IsNotEmpty({ message: "L'adresse email est obligatoire." })
-  @IsEmail({}, { message: "L'adresse email n'est pas valide." })
+  @IsNotEmpty({ message: "L'adresse e-mail est obligatoire." })
+  @IsEmail({}, { message: "L'adresse e-mail n'est pas valide." })
   email!: string;
 
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)

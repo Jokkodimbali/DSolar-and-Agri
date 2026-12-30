@@ -127,7 +127,7 @@
               <div class="border-b border-slate-100 px-4 py-3">
                 <p class="truncate text-sm font-bold text-slate-800">{{ auth.user.email }}</p>
                 <span class="mt-1 inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[10px] font-black text-brand-700 uppercase tracking-wider">
-                  {{ auth.user.role }}
+                  {{ auth.user.role === 'admin' ? 'Administrateur' : 'Client' }}
                 </span>
               </div>
 
