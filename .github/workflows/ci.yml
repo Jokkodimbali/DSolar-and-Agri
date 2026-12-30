@@ -129,7 +129,7 @@ jobs:
         if: env.LWS_FTP_SERVER != '' && env.LWS_FTP_USERNAME != '' && env.LWS_FTP_PASSWORD != '' && env.LWS_FTP_SERVER_DIR != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
-          server: ${{ secrets.LWS_FTP_SERVER }}
+          server: 185.135.132.110
           username: ${{ secrets.LWS_FTP_USERNAME }}
           password: ${{ secrets.LWS_FTP_PASSWORD }}
           local-dir: apps/frontend/dist/
