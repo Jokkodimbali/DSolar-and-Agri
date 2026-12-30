@@ -1,7 +1,7 @@
 <template>
   <Transition name="fade">
     <div v-if="show" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-[2.5rem] bg-white shadow-2xl">
+      <div class="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
         <!-- Close Button -->
         <button @click="$emit('close')" aria-label="Fermer la facture" class="absolute right-6 top-6 z-10 rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200 transition">
           <XIcon class="h-5 w-5" />
@@ -266,13 +266,13 @@ const printInvoice = () => {
     }
     .logo-block { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .logo-block img { height: 52px; width: auto; }
-    .company-name { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.5px; color: #0f172a; }
+    .company-name { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.5px; color: #17343c; }
     .company-sub { font-size: 10px; color: #94a3b8; font-weight: 500; }
     .company-info p { font-size: 11px; color: #64748b; margin-bottom: 2px; }
 
     .invoice-meta { text-align: right; }
-    .invoice-title { font-size: 38px; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; color: #e8135a; margin-bottom: 10px; }
-    .invoice-num { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .invoice-title { font-size: 38px; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; color: #0d766e; margin-bottom: 10px; }
+    .invoice-num { font-size: 14px; font-weight: 800; color: #17343c; }
     .invoice-date { font-size: 11px; color: #94a3b8; margin-top: 3px; }
 
     .stamp {
@@ -307,7 +307,7 @@ const printInvoice = () => {
       color: #94a3b8;
       margin-bottom: 10px;
     }
-    .client-name { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .client-name { font-size: 15px; font-weight: 800; color: #17343c; margin-bottom: 4px; }
     .client-info { font-size: 12px; color: #475569; margin-bottom: 2px; }
     .payment-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
     .payment-row .key { font-size: 11px; color: #94a3b8; }
@@ -340,9 +340,9 @@ const printInvoice = () => {
     .right { text-align: right; }
     tbody tr { border-bottom: 1px solid #f8fafc; }
     tbody td { padding: 14px; font-size: 12px; color: #334155; vertical-align: top; }
-    tbody td strong { display: block; font-weight: 700; color: #0f172a; font-size: 13px; }
+    tbody td strong { display: block; font-weight: 700; color: #17343c; font-size: 13px; }
     .sub { display: block; font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    .bold { font-weight: 800; color: #0f172a; }
+    .bold { font-weight: 800; color: #17343c; }
 
     /* ── Totals ── */
     .totals-wrapper { display: flex; justify-content: flex-end; margin-bottom: 36px; }
@@ -355,11 +355,11 @@ const printInvoice = () => {
       justify-content: space-between;
       align-items: center;
       padding-top: 14px;
-      border-top: 2px solid #0f172a;
+      border-top: 2px solid #17343c;
       margin-top: 6px;
     }
-    .total-final .label { font-size: 14px; font-weight: 900; text-transform: uppercase; color: #0f172a; }
-    .total-final .amount { font-size: 24px; font-weight: 900; color: #e8135a; }
+    .total-final .label { font-size: 14px; font-weight: 900; text-transform: uppercase; color: #17343c; }
+    .total-final .amount { font-size: 24px; font-weight: 900; color: #0d766e; }
     .total-final .currency { font-size: 11px; font-weight: 600; color: #94a3b8; margin-left: 4px; }
 
     /* ── Footer ── */

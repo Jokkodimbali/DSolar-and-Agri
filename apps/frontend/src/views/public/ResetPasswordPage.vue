@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-lg rounded-[2.5rem] border border-slate-100 bg-white p-8 shadow-xl shadow-slate-200/60 md:p-12">
+  <div class="w-full max-w-lg rounded-2xl border border-slate-100 bg-white p-8 shadow-card md:p-12">
       <h1 class="font-display text-3xl font-extrabold text-slate-900">Réinitialiser le mot de passe</h1>
       <p class="mt-3 text-sm text-slate-500">
         Saisissez le jeton reçu et votre nouveau mot de passe.

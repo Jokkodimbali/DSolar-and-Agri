@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-lg bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 p-8 md:p-12 border border-slate-100">
+  <div class="w-full max-w-lg rounded-2xl border border-slate-100 bg-white p-8 shadow-card md:p-12">
       <div class="mb-10 text-center">
         <div class="mx-auto h-12 w-12 bg-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-100">
           <KeyIcon class="h-6 w-6 text-white" />

@@ -1,10 +1,10 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+  <header class="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 shadow-[0_2px_8px_rgba(23,52,60,0.05)] backdrop-blur-md">
+    <div class="mx-auto flex max-w-screen-xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
 
       <!-- Logo -->
       <RouterLink to="/" class="flex items-center gap-2 shrink-0" @click="mobileOpen = false">
-        <img src="/logos/d-solar-and-agri.svg" alt="D-Solar and Agri" class="h-16 w-auto" />
+        <img src="/logos/d-solar-and-agri.svg" alt="D-Solar and Agri" class="h-12 w-auto sm:h-[3.25rem]" />
       </RouterLink>
 
       <!-- Nav desktop -->
@@ -13,8 +13,8 @@
           v-for="link in navLinks"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-          active-class="bg-slate-100 text-slate-900"
+          class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+          active-class="bg-brand-50 text-brand-700"
         >
           <component :is="link.icon" class="h-4 w-4" />
           {{ link.label }}
@@ -97,7 +97,7 @@
           </RouterLink>
           <RouterLink
             to="/register"
-            class="hidden rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-brand transition hover:bg-brand-700 md:block"
+            class="hidden rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-brand transition hover:bg-brand-700 md:block"
           >
             Inscription
           </RouterLink>

@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-2xl bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 overflow-hidden border border-slate-100">
+  <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card">
       <div class="grid md:grid-cols-[1fr_280px]">
         
         <!-- Form section -->

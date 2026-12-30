@@ -20,7 +20,7 @@
       </div>
 
       <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_500px] xl:grid-cols-[minmax(0,1fr)_560px]">
-        <section class="rounded-[2.5rem] border border-slate-200 bg-white p-8 md:p-10 shadow-sm">
+        <section class="rounded-2xl border border-slate-200 bg-white p-8 shadow-card md:p-10">
           <div class="flex items-center justify-between mb-10">
              <div class="flex items-center gap-3">
                 <div class="h-12 w-12 rounded-2xl bg-brand-50 flex items-center justify-center">
@@ -77,7 +77,7 @@
           </div>
 
           <div v-else class="py-24 text-center">
-              <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-[2rem] bg-slate-50 mb-6 border border-slate-100 shadow-inner">
+              <div class="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border border-slate-100 bg-slate-50 shadow-inner">
                  <PackageOpenIcon class="h-12 w-12 text-slate-300" />
               </div>
               <h2 class="text-2xl font-bold text-slate-900 mb-2">Votre panier est vide</h2>
@@ -88,7 +88,7 @@
 
         <!-- Checkout Sidebar -->
         <aside class="space-y-6">
-          <div class="rounded-[2.5rem] bg-slate-900 p-6 text-white shadow-2xl shadow-slate-300 relative overflow-hidden md:p-8">
+          <div class="relative overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-card md:p-8">
             <!-- Decorative light -->
             <div class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-500/20 blur-3xl"></div>
             
@@ -200,7 +200,7 @@
           </div>
 
           <!-- Help Card -->
-          <div class="rounded-[2.5rem] border border-slate-200 bg-white p-6 flex items-center gap-4">
+          <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
              <div class="h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center shrink-0">
                 <PhoneIcon class="h-6 w-6 text-slate-400" />
              </div>
