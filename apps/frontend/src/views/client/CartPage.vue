@@ -165,7 +165,7 @@
              </div>
              <div>
                 <p class="text-xs font-bold text-slate-900">Besoin d'aide ?</p>
-                <p class="text-[10px] text-slate-500">Appelez le <span class="text-brand-600 font-bold">+221 77 792 5804</span></p>
+                <p class="text-[10px] text-slate-500">Appelez le <a :href="`tel:${settingsStore.company.phone.replace(/\s/g, '')}`" class="font-bold text-brand-600 hover:underline">{{ settingsStore.company.phone }}</a></p>
              </div>
           </div>
         </aside>
@@ -193,6 +193,7 @@ import {
 } from 'lucide-vue-next';
 import { createOrder, downloadOrderDocument } from '../../services/orders';
 import { useCartStore } from '../../stores/cart';
+import { useSettingsStore } from '../../stores/settings';
 import { useToastStore } from '../../stores/toast';
 import type { Order } from '../../types/models';
 import { extractApiErrorMessage } from '../../utils/api';
@@ -200,6 +201,7 @@ import { formatNumber as formatPrice } from '../../utils/format';
 import { hasMinTrimmedLength } from '../../utils/validation';
 
 const cart = useCartStore();
+const settingsStore = useSettingsStore();
 const router = useRouter();
 const toast = useToastStore();
 

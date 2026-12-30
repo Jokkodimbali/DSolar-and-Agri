@@ -77,15 +77,6 @@ const form = reactive<Record<EditableField, string>>({
   email: '',
   ninea: '',
   rc: '',
-  bankName: '',
-  bankCode: '',
-  branchCode: '',
-  accountNumber: '',
-  ribKey: '',
-  iban: '',
-  bic: '',
-  swift: '',
-  bankAccount: '',
 });
 
 const identityFields: Array<{ key: EditableField; label: string; type?: string; class?: string }> = [
@@ -118,15 +109,6 @@ const syncForm = (company: CompanySettings) => {
   form.email = company.email;
   form.ninea = company.ninea;
   form.rc = company.rc;
-  form.bankName = company.bankName;
-  form.bankCode = company.bankCode;
-  form.branchCode = company.branchCode;
-  form.accountNumber = company.accountNumber;
-  form.ribKey = company.ribKey;
-  form.iban = company.iban;
-  form.bic = company.bic;
-  form.swift = company.swift;
-  form.bankAccount = company.bankAccount;
 };
 
 const saveSettings = async () => {
@@ -146,15 +128,6 @@ const saveSettings = async () => {
     email: form.email,
     ninea: form.ninea,
     rc: form.rc,
-    bankName: form.bankName,
-    bankCode: form.bankCode,
-    branchCode: form.branchCode,
-    accountNumber: form.accountNumber,
-    ribKey: form.ribKey,
-    iban: form.iban,
-    bic: form.bic,
-    swift: form.swift,
-    bankAccount: form.bankAccount,
   });
   toastStore.success('Paramètres société enregistrés.');
 };

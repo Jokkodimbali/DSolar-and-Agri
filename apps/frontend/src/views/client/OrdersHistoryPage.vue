@@ -11,7 +11,7 @@
 
     <div class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-8">
       <div class="flex items-center gap-3 mb-10">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
           <HistoryIcon class="h-5 w-5 text-brand-600" />
         </div>
         <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Historique des commandes</h1>

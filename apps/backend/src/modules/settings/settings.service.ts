@@ -21,15 +21,16 @@ const defaultSettings = {
   email: COMPANY.email,
   ninea: COMPANY.ninea,
   rc: COMPANY.rc,
-  bankName: COMPANY.bankName,
-  bankCode: COMPANY.bankCode,
-  branchCode: COMPANY.branchCode,
-  accountNumber: COMPANY.accountNumber,
-  ribKey: COMPANY.ribKey,
-  iban: COMPANY.iban,
-  bic: COMPANY.bic,
-  swift: COMPANY.swift,
-  bankAccount: COMPANY.bankAccount,
+  // Colonnes obligatoires en base ; les règlements se font dans D-Solar ERP.
+  bankName: '',
+  bankCode: '',
+  branchCode: '',
+  accountNumber: '',
+  ribKey: '',
+  iban: '',
+  bic: '',
+  swift: '',
+  bankAccount: '',
 };
 
 @Injectable()
@@ -51,22 +52,10 @@ export class SettingsService {
 
     const settings = await this.prisma.companySettings.update({
       where: { id: SETTINGS_ID },
-      data: this.toUpdateData(dto),
+      data: dto,
     });
 
     return this.serialize(settings);
-  }
-
-  private toUpdateData(dto: UpdateCompanySettingsDto) {
-    const data = Object.fromEntries(
-      Object.entries(dto).filter(([, value]) => value !== undefined),
-    ) as UpdateCompanySettingsDto;
-
-    if (!data.bankAccount && (data.bankName || data.iban)) {
-      data.bankAccount = `${data.bankName ?? COMPANY.bankName} - IBAN ${data.iban ?? COMPANY.iban}`;
-    }
-
-    return data;
   }
 
   private serialize(settings: CompanySettings) {
@@ -86,15 +75,6 @@ export class SettingsService {
       email: settings.email,
       ninea: settings.ninea,
       rc: settings.rc,
-      bankName: settings.bankName,
-      bankCode: settings.bankCode,
-      branchCode: settings.branchCode,
-      accountNumber: settings.accountNumber,
-      ribKey: settings.ribKey,
-      iban: settings.iban,
-      bic: settings.bic,
-      swift: settings.swift,
-      bankAccount: settings.bankAccount,
       updatedAt: settings.updatedAt,
     };
   }

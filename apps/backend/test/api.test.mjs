@@ -23,10 +23,11 @@ const ERP = '22222222-2222-4222-8222-222222222222';
 const emails = [];
 // Faux D-Solar ERP : enregistre les commandes reçues ; son comportement se règle par test.
 const erp = { received: [], refuse: null, state: {} };
-let api, fake, prisma;
+let fake, prisma, serverEnv;
+const apis = [];
 
-const call = async (method, path, body, token, headers = {}) => {
-  const res = await fetch(BASE + path, {
+const call = async (method, path, body, token, headers = {}, base = BASE) => {
+  const res = await fetch(base + path, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -68,6 +69,20 @@ const orderFor = (token, productId = PANEL, quantity = 1) =>
   call('POST', '/orders', { items: [{ productId, quantity }], shippingAddress: 'Passy, face au grand marché' }, token, nextIp());
 const stockOf = async (id) => (await prisma.product.findUnique({ where: { id } })).stock;
 
+async function startApi(port, env = {}) {
+  apis.push(spawn('node', [`${root}dist/main.js`], {
+    cwd: tmpdir(), // aucun .env du projet n'est chargé
+    env: { ...serverEnv, PORT: String(port), ...env },
+    stdio: process.env.API_LOG ? 'inherit' : 'ignore',
+  }));
+  const base = `http://127.0.0.1:${port}/api`;
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(`${base}/health`)).ok) return base; } catch { /* pas encore prêt */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("L'API n'a pas démarré.");
+}
+
 before(async () => {
   execFileSync('npx', ['prisma', 'migrate', 'reset', '--force', '--skip-seed', '--skip-generate'], {
     cwd: root, env: { ...process.env, DATABASE_URL: DB }, stdio: 'ignore',
@@ -98,28 +113,20 @@ before(async () => {
   await new Promise((resolve) => fake.listen(0, '127.0.0.1', resolve));
   const fakeUrl = `http://127.0.0.1:${fake.address().port}`;
 
-  api = spawn('node', [`${root}dist/main.js`], {
-    cwd: tmpdir(), // aucun .env du projet n'est chargé
-    env: {
-      PATH: process.env.PATH, NODE_ENV: 'production', DATABASE_URL: DB, PORT: String(PORT),
-      JWT_ACCESS_SECRET: 'test-access', JWT_REFRESH_SECRET: 'test-refresh',
-      JWT_ACCESS_EXPIRES_IN: '15m', JWT_REFRESH_EXPIRES_IN: '7d',
-      FRONTEND_URL: 'https://site.test', CORS_ORIGINS: 'https://site.test', TRUST_PROXY_HOPS: '1',
-      ERP_API_URL: `${fakeUrl}/erp`, ERP_SITE_KEY: 'k'.repeat(32),
-      EMAIL_API_KEY: 'mail-test', EMAIL_API_URL: `${fakeUrl}/email`, EMAIL_FROM: 'contact@site.test',
-      ADMIN_NOTIFICATION_EMAIL: 'gerant@site.test',
-      TWILIO_ACCOUNT_SID: '', TWILIO_AUTH_TOKEN: '', TWILIO_FROM_PHONE: '',
-    },
-    stdio: process.env.API_LOG ? 'inherit' : 'ignore',
-  });
-  for (let i = 0; i < 100; i++) {
-    try { if ((await fetch(`${BASE}/health`)).ok) return; } catch { /* pas encore prêt */ }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("L'API n'a pas démarré.");
+  serverEnv = {
+    PATH: process.env.PATH, NODE_ENV: 'production', DATABASE_URL: DB,
+    JWT_ACCESS_SECRET: 'test-access', JWT_REFRESH_SECRET: 'test-refresh',
+    JWT_ACCESS_EXPIRES_IN: '15m', JWT_REFRESH_EXPIRES_IN: '7d',
+    FRONTEND_URL: 'https://site.test', CORS_ORIGINS: 'https://site.test', TRUST_PROXY_HOPS: '1',
+    ERP_API_URL: `${fakeUrl}/erp`, ERP_SITE_KEY: 'k'.repeat(32),
+    EMAIL_API_KEY: 'mail-test', EMAIL_API_URL: `${fakeUrl}/email`, EMAIL_FROM: 'contact@site.test',
+    ADMIN_NOTIFICATION_EMAIL: 'gerant@site.test',
+    TWILIO_ACCOUNT_SID: '', TWILIO_AUTH_TOKEN: '', TWILIO_FROM_PHONE: '',
+  };
+  await startApi(PORT);
 });
 
-after(async () => { api?.kill(); fake?.close(); await prisma?.$disconnect(); });
+after(async () => { apis.forEach((api) => api.kill()); fake?.close(); await prisma?.$disconnect(); });
 
 test('avis et commandes ne divulguent ni empreintes ni coordonnées', async () => {
   await addProduct(PANEL, 50);
@@ -164,6 +171,16 @@ test('un refus de l’ERP annule la commande et rend le stock', async () => {
   assert.equal((await call('GET', '/orders/mine', null, buyer.accessToken)).data.data.length, 0);
 });
 
+test('sans liaison avec l’ERP, la commande est refusée au lieu de se perdre', async () => {
+  await addProduct(PANEL, 5);
+  const buyer = await customer('sans-erp@example.com');
+  const base = await startApi(PORT + 1, { ERP_API_URL: '', ERP_SITE_KEY: '' });
+  const res = await call('POST', '/orders', { items: [{ productId: PANEL, quantity: 1 }] }, buyer.accessToken, {}, base);
+  assert.equal(res.status, 503);
+  assert.equal((await call('GET', '/orders/mine', null, buyer.accessToken)).data.meta.total, 0);
+  assert.equal(await stockOf(PANEL), 5);
+});
+
 test('le stock ne devient jamais négatif', async () => {
   await addProduct(PANEL, 1);
   const buyer = await customer('stock@example.com');
@@ -189,6 +206,19 @@ test('le statut et la facture suivent l’ERP ; le stock publié tient compte de
   assert.equal(mine.erpInvoiceNumber, 'FAC-2026-00001');
   await sync();
   assert.equal(await stockOf(ERP), 4, 'l’ERP tient désormais compte de la commande');
+});
+
+test('la facture émise après la livraison apparaît sur le site', async () => {
+  await addProduct(PANEL, 5);
+  const { accessToken } = await customer('facture-tardive@example.com');
+  const order = (await orderFor(accessToken)).data;
+  const mine = async () => (await call('GET', '/orders/mine', null, accessToken)).data.data[0];
+
+  erp.state[order.erpReference] = { ...erp.state[order.erpReference], status: 'delivered', reserved: true };
+  assert.deepEqual([(await mine()).status, (await mine()).erpInvoiceNumber], ['delivered', null]);
+
+  erp.state[order.erpReference].invoiceNumber = 'FAC-2026-00042';
+  assert.equal((await mine()).erpInvoiceNumber, 'FAC-2026-00042');
 });
 
 test('les catégories viennent des seuls produits publiés par l’ERP', async () => {
@@ -226,6 +256,16 @@ test('produits, commandes, paiements, utilisateurs et mot de passe oublié ne se
     assert.equal(res.status, 404, `${method} ${path} répond encore ${res.status}`);
   }
   assert.equal(await stockOf(PANEL), 1);
+});
+
+test('les paramètres publics ne donnent aucune coordonnée bancaire', async () => {
+  const token = await admin('parametres@example.com');
+  const { status, data } = await call('GET', '/settings/company');
+  assert.equal(status, 200);
+  assert.deepEqual(Object.keys(data).filter((key) => /bank|iban|bic|swift|rib|branch|account/i.test(key)), []);
+  const saved = await call('PATCH', '/settings/company', { capital: 'Capital de test' }, token);
+  assert.equal(saved.data.capital, 'Capital de test');
+  assert.equal((await call('GET', '/settings/company')).data.capital, 'Capital de test');
 });
 
 test('limite de débit sur la connexion', async () => {

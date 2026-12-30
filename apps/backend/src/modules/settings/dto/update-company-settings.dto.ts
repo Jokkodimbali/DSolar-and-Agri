@@ -55,40 +55,4 @@ export class UpdateCompanySettingsDto {
   @IsOptional()
   @IsString()
   rc?: string;
-
-  @IsOptional()
-  @IsString()
-  bankName?: string;
-
-  @IsOptional()
-  @IsString()
-  bankCode?: string;
-
-  @IsOptional()
-  @IsString()
-  branchCode?: string;
-
-  @IsOptional()
-  @IsString()
-  accountNumber?: string;
-
-  @IsOptional()
-  @IsString()
-  ribKey?: string;
-
-  @IsOptional()
-  @IsString()
-  iban?: string;
-
-  @IsOptional()
-  @IsString()
-  bic?: string;
-
-  @IsOptional()
-  @IsString()
-  swift?: string;
-
-  @IsOptional()
-  @IsString()
-  bankAccount?: string;
 }

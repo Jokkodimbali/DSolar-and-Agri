@@ -138,22 +138,25 @@
 
           <form class="space-y-6" @submit.prevent="handleSubmit">
             <div>
-              <label class="mb-2 block text-sm font-bold text-slate-700">Titre</label>
+              <label for="realisation-title" class="mb-2 block text-sm font-bold text-slate-700">Titre</label>
               <input
+                id="realisation-title"
                 v-model="form.title"
                 required
                 type="text"
                 class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand-500"
-                placeholder="Installation photovoltaïque à Yoff"
+                placeholder="Exemple : installation photovoltaïque à Yoff"
               />
             </div>
 
             <div>
-              <label class="mb-2 block text-sm font-bold text-slate-700">Description</label>
+              <label for="realisation-description" class="mb-2 block text-sm font-bold text-slate-700">Description</label>
               <textarea
+                id="realisation-description"
                 v-model="form.description"
                 required
                 rows="7"
+                placeholder="Lieu, équipements alimentés, puissance installée, stockage…"
                 class="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-brand-500"
               />
             </div>
@@ -273,9 +276,6 @@ import { useToastStore } from '../../stores/toast';
 import type { PaginationMeta, Realisation, RealisationPayload } from '../../types/models';
 import { extractApiErrorMessage } from '../../utils/api';
 
-const DEFAULT_DESCRIPTION =
-  "Maison résidentielle située à Yoff Résidence équipée de 8 climatiseurs, de ventilateurs, d'un réfrigérateur, de deux congélateurs et d'un ascenseur. L'installation photovoltaïque proposée comprend une puissance de 30 kWc, associée à un système de stockage d'énergie de 60 kWh, afin d'assurer l'alimentation des équipements et l'autonomie énergétique du bâtiment";
-
 const realisations = ref<Realisation[]>([]);
 const loading = ref(false);
 const searchQuery = ref('');
@@ -298,8 +298,8 @@ const toast = useToastStore();
 let searchTimeout: ReturnType<typeof setTimeout> | undefined;
 
 const form = reactive<RealisationPayload>({
-  title: 'Installation photovoltaïque à Yoff',
-  description: DEFAULT_DESCRIPTION,
+  title: '',
+  description: '',
   videoUrl: '',
   isPublished: true,
 });
@@ -340,8 +340,8 @@ const handleSearch = () => {
 
 const resetForm = () => {
   Object.assign(form, {
-    title: 'Installation photovoltaïque à Yoff',
-    description: DEFAULT_DESCRIPTION,
+    title: '',
+    description: '',
     videoUrl: '',
     publicId: undefined,
     isPublished: true,

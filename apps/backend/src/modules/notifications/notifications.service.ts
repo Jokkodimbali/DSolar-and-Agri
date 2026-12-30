@@ -68,11 +68,7 @@ export class NotificationsService {
       : { customerId: user.sub, NOT: { type: { contains: '.admin' } } };
   }
 
-  /**
-   * `emailText` remplace le message pour l'envoi seulement : ce qui contient un
-   * secret (lien de réinitialisation) n'est jamais enregistré.
-   */
-  async notify(payload: NotificationPayload, emailText?: string) {
+  async notify(payload: NotificationPayload) {
     const notification = await this.prisma.notificationLog.create({
       data: {
         type: payload.type,
@@ -97,7 +93,7 @@ export class NotificationsService {
       });
     }
 
-    return this.sendEmail(notification, emailText ?? payload.message);
+    return this.sendEmail(notification, payload.message);
   }
 
   /** Envoi par l'API Brevo ; « sent » n'est écrit que si le service a accepté. */

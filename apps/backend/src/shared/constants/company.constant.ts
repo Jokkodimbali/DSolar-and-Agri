@@ -14,13 +14,4 @@ export const COMPANY = {
   email: 'ibrahima_dia@outlook.com',
   ninea: '012685254',
   rc: 'SN FTK 2025 B 2072',
-  bankName: 'Ecobank Sénégal',
-  bankCode: 'SN094',
-  branchCode: '01016',
-  accountNumber: '102528063001',
-  ribKey: '29',
-  iban: 'SN0940101610252806300129',
-  bic: 'SN08',
-  swift: 'ECOCSNDA',
-  bankAccount: 'Ecobank Sénégal - IBAN SN0940101610252806300129',
 };

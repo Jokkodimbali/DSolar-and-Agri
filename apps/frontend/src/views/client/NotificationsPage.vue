@@ -5,7 +5,7 @@
         <p class="section-label mb-2">Centre de notifications</p>
         <h1 class="font-display text-4xl font-extrabold text-slate-900">Mes notifications</h1>
       </div>
-      <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-card">
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-card">
         <BellIcon class="h-6 w-6 text-slate-500" />
       </div>
     </header>

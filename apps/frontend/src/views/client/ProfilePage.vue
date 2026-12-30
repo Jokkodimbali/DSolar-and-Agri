@@ -10,7 +10,7 @@
 
     <div class="rounded-3xl border border-slate-200 bg-white p-8">
       <div class="flex items-center gap-3 mb-10">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
           <SettingsIcon class="h-5 w-5 text-brand-600" />
         </div>
         <div>

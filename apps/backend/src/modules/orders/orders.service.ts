@@ -18,6 +18,11 @@ export type OrderItem = {
 
 const REFRESH_MS = 10 * 60 * 1000;
 const include = { customer: { select: customerSelect } } satisfies Prisma.OrderInclude;
+// Commandes encore suivies dans l'ERP : la facture peut y être émise après la livraison.
+const OPEN = {
+  erpReference: { not: null },
+  OR: [{ status: { in: ['pending', 'paid', 'shipped'] } }, { status: 'delivered', erpInvoiceNumber: null }],
+} satisfies Prisma.OrderWhereInput;
 
 /**
  * Le site prend la commande ; D-Solar ERP la valide, la livre et la facture.
@@ -36,7 +41,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (!this.erp.configured) {
-      this.logger.warn('ERP_API_URL / ERP_SITE_KEY absents : les commandes ne sont pas transmises à l’ERP.');
+      this.logger.warn('ERP_API_URL / ERP_SITE_KEY absents : les commandes sont refusées.');
       return;
     }
     this.timer = setInterval(() => void this.synchronizeOpenOrders(), REFRESH_MS);
@@ -54,7 +59,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const total = await this.prisma.order.count({ where });
     let data = await query();
     if (this.erp.configured) {
-      await Promise.all(data.filter(isOpen).map((order) => this.refresh(order)));
+      const open = await this.prisma.order.findMany({ where: { ...OPEN, id: { in: data.map(({ id }) => id) } } });
+      await Promise.all(open.map((order) => this.refresh(order)));
       data = await query();
     }
     return { data, meta: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) || 1 } };
@@ -73,14 +79,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     }));
     const order = await this.save(userId, items, dto.shippingAddress);
 
-    if (this.erp.configured) {
-      try {
-        await this.send(order, customer, lines);
-      } catch (error) {
-        // Refusée ou non reçue par l'ERP : la commande n'existe pas.
-        await this.discard(order.id, items);
-        throw error;
-      }
+    try {
+      await this.send(order, customer, lines);
+    } catch (error) {
+      // Refusée ou non reçue par l'ERP : la commande n'existe pas.
+      await this.discard(order.id, items);
+      throw error;
     }
 
     const saved = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include });
@@ -107,11 +111,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   }
 
   async synchronizeOpenOrders(): Promise<void> {
-    const orders = await this.prisma.order.findMany({
-      where: { status: { in: ['pending', 'paid', 'shipped'] }, erpReference: { not: null } },
-      orderBy: { updatedAt: 'asc' },
-      take: 100,
-    });
+    const orders = await this.prisma.order.findMany({ where: OPEN, orderBy: { updatedAt: 'asc' }, take: 100 });
     for (const order of orders) await this.refresh(order);
   }
 
@@ -190,8 +190,6 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     });
   }
 }
-
-const isOpen = (order: Order) => !['delivered', 'cancelled'].includes(order.status);
 
 function fromErp(state: ErpOrderState): Prisma.OrderUpdateInput {
   return {

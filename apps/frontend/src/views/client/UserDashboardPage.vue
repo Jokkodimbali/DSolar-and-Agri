@@ -9,7 +9,7 @@
           Bonjour, {{ auth.user?.firstName || 'Client' }} 
         </h1>
       </div>
-      <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-card">
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-card">
         <LayoutDashboardIcon class="h-6 w-6 text-slate-500" />
       </div>
     </div>
@@ -22,7 +22,7 @@
         class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-card transition hover:shadow-card-hover"
       >
         <div class="mb-4 flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl transition group-hover:scale-110" :class="stat.color">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition group-hover:scale-110" :class="stat.color">
             <component :is="stat.icon" class="h-5 w-5" />
           </div>
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ stat.label }}</p>
@@ -124,7 +124,7 @@
           :to="action.to"
           class="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-6 text-center transition hover:border-brand-100 hover:bg-white hover:shadow-card"
         >
-          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-100 transition group-hover:bg-brand-50 group-hover:ring-brand-100">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-100 transition group-hover:bg-brand-50 group-hover:ring-brand-100">
             <component :is="action.icon" class="h-4 w-4 text-slate-500 transition group-hover:text-brand-600" />
           </div>
           <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">{{ action.label }}</span>

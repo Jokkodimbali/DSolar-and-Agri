@@ -18,15 +18,6 @@ export type CompanySettings = {
   email: string;
   ninea: string;
   rc: string;
-  bankName: string;
-  bankCode: string;
-  branchCode: string;
-  accountNumber: string;
-  ribKey: string;
-  iban: string;
-  bic: string;
-  swift: string;
-  bankAccount: string;
 };
 
 export type CompanySettingsPayload = Partial<Omit<CompanySettings, 'coordinates'>> & {
@@ -53,15 +44,6 @@ const normalizeCompanySettings = (raw: unknown): CompanySettings => {
     email: String(record.email ?? COMPANY.email),
     ninea: String(record.ninea ?? COMPANY.ninea),
     rc: String(record.rc ?? COMPANY.rc),
-    bankName: String(record.bankName ?? COMPANY.bankName),
-    bankCode: String(record.bankCode ?? COMPANY.bankCode),
-    branchCode: String(record.branchCode ?? COMPANY.branchCode),
-    accountNumber: String(record.accountNumber ?? COMPANY.accountNumber),
-    ribKey: String(record.ribKey ?? COMPANY.ribKey),
-    iban: String(record.iban ?? COMPANY.iban),
-    bic: String(record.bic ?? COMPANY.bic),
-    swift: String(record.swift ?? COMPANY.swift),
-    bankAccount: String(record.bankAccount ?? COMPANY.bankAccount),
   } as CompanySettings;
 };
 
