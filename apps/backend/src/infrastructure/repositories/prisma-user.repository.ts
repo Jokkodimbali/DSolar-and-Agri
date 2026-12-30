@@ -25,7 +25,7 @@ export class PrismaUserRepository implements IUserRepository {
     const data = {
       firstName: entity.firstName,
       lastName: entity.lastName,
-      email: entity.email,
+      email: entity.email.toLowerCase(),
       passwordHash: entity.passwordHash ?? '', // Needs to be handled properly
       role: entity.role as PrismaUserRole,
       country: entity.country,
@@ -55,9 +55,11 @@ export class PrismaUserRepository implements IUserRepository {
   }
 
   async findByEmail(email: string): Promise<UserEntity | null> {
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user) return null;
-    return this.toEntity(user);
+    // Correspondance exacte d'abord : d'anciens comptes diffèrent seulement par la casse.
+    const [match] = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "User" WHERE lower("email") = lower(${email})
+      ORDER BY ("email" = ${email}) DESC, "createdAt" LIMIT 1`;
+    return match ? this.findById(match.id) : null;
   }
 
   async findByEmailWithSecrets(email: string): Promise<UserEntity | null> {

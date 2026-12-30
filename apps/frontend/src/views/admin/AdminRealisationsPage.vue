@@ -24,11 +24,11 @@
 
     <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
       <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs font-bold text-slate-400">
+        <p class="text-xs font-bold text-slate-500">
           {{ meta.total }} réalisation(s) enregistrée(s)
         </p>
         <div class="relative w-full sm:w-80">
-          <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             v-model="searchQuery"
             type="text"
@@ -90,7 +90,7 @@
 
       <div v-if="!loading && !realisations.length" class="py-16 text-center">
         <ClapperboardIcon class="mx-auto mb-4 h-12 w-12 text-slate-200" />
-        <p class="text-sm font-medium italic text-slate-400">Aucune réalisation enregistrée.</p>
+        <p class="text-sm font-medium italic text-slate-500">Aucune réalisation enregistrée.</p>
       </div>
 
       <div
@@ -131,7 +131,7 @@
             <h2 class="text-2xl font-bold text-slate-900">
               {{ isEditing ? 'Modifier la réalisation' : 'Nouvelle réalisation' }}
             </h2>
-            <button type="button" @click="showModal = false" class="text-slate-400 hover:text-slate-600">
+            <button type="button" @click="showModal = false" class="text-slate-500 hover:text-slate-600">
               <XIcon class="h-6 w-6" />
             </button>
           </div>
@@ -191,10 +191,10 @@
                   <p class="text-sm font-bold text-brand-600">Upload de la vidéo en cours...</p>
                 </template>
                 <template v-else>
-                  <UploadCloudIcon class="h-8 w-8 text-slate-400" />
+                  <UploadCloudIcon class="h-8 w-8 text-slate-500" />
                   <div>
                     <p class="text-sm font-bold text-slate-700">Cliquez pour uploader une vidéo</p>
-                    <p class="mt-1 text-xs text-slate-400">MP4, WebM ou MOV - max 50 Mo</p>
+                    <p class="mt-1 text-xs text-slate-500">MP4, WebM ou MOV - max 50 Mo</p>
                   </div>
                 </template>
               </label>

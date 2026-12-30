@@ -4,12 +4,12 @@
   "short_name": "D-Solar",
   "description": "Solutions solaires et agricoles",
   "categories": ["shopping", "business"],
-  "lang": "fr",
+  "lang": "fr-SN",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#e8135a",
+  "background_color": "#f4f8f6",
+  "theme_color": "#0d766e",
   "icons": [
     {
       "src": "/icons/icon-192.png",

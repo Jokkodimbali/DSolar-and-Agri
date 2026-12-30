@@ -50,6 +50,8 @@ export type Product = {
   pdfUrl: string | null;
   specs: ProductSpec[];
   isApproved: boolean;
+  /** La fiche vient de D-Solar ERP : ses champs ne se modifient pas ici. */
+  erpSynced?: boolean;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -113,6 +115,7 @@ export type OrderItem = {
   name: string;
   quantity: number;
   unitPrice: number;
+  taxRate?: number;
 };
 
 export type OrderCustomer = {
@@ -132,42 +135,11 @@ export type Order = {
   items: OrderItem[];
   totalAmount: number;
   status: OrderStatus;
-  paymentMethod: string;
-  paymentStatus: string;
+  erpNumber: string | null;
+  erpInvoiceNumber: string | null;
   shippingAddress: string | null;
   createdAt: string;
   updatedAt: string;
-};
-
-export type PaymentProviderCode = 'bank-transfer' | 'orange-money' | 'wave';
-
-export type PaymentInitiationResult = {
-  provider: PaymentProviderCode | string;
-  label: string;
-  amount: number;
-  currency: string;
-  status: string;
-  paymentReference: string;
-  providerReference?: string | null;
-  checkoutUrl?: string | null;
-  instructions?: string | null;
-  expiresAt?: string | null;
-  orderId: string;
-  orderPaymentStatus: string;
-};
-
-export type PaymentTransaction = {
-  id: string;
-  reference: string;
-  provider: string;
-  status: string;
-  amount: number;
-  currency: string;
-  orderId: string;
-  checkoutUrl?: string | null;
-  instructions?: string | null;
-  createdAt: string;
-  order?: Order | null;
 };
 
 export type ContactMessage = {
@@ -186,7 +158,6 @@ export type OrderQueryParams = {
 
 export type CreateOrderPayload = {
   items: Array<{ productId: string; quantity: number }>;
-  paymentMethod: string;
   shippingAddress?: string;
 };
 

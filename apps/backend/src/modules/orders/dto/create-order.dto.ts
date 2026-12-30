@@ -28,10 +28,6 @@ export class CreateOrderDto {
   @Type(() => OrderItemDto)
   items!: OrderItemDto[];
 
-  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
-  @IsString({ message: 'Le mode de paiement est obligatoire.' })
-  paymentMethod!: string;
-
   @IsOptional()
   @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @IsString({ message: "L'adresse de livraison doit être un texte." })

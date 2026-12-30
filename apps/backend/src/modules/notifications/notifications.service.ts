@@ -4,6 +4,9 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserRole } from '../../shared/enums/user-role.enum';
 import { AuthenticatedUser } from '../../shared/interfaces/authenticated-user.interface';
+import { COMPANY } from '../../shared/constants/company.constant';
+
+const adminRecipient = () => process.env.ADMIN_NOTIFICATION_EMAIL || COMPANY.email;
 
 type NotificationPayload = {
   type: string;
@@ -30,15 +33,7 @@ export class NotificationsService {
 
   async findMine(user: AuthenticatedUser) {
     const notifications = await this.prisma.notificationLog.findMany({
-      where:
-        user.role === UserRole.ADMIN
-          ? {}
-          : {
-              OR: [
-                { customerId: user.sub },
-                { recipient: user.email ?? '__missing__' },
-              ],
-            },
+      where: this.visibleTo(user),
       orderBy: { createdAt: 'desc' },
       take: 20,
     });
@@ -58,31 +53,26 @@ export class NotificationsService {
   }
 
   async markRead(user: AuthenticatedUser, id: string) {
-    const notification = await this.prisma.notificationLog.findUnique({
-      where: { id },
-    });
-
-    if (!notification) {
-      return { success: true };
-    }
-
-    if (
-      user.role !== UserRole.ADMIN &&
-      notification.customerId !== user.sub &&
-      notification.recipient !== user.email
-    ) {
-      return { success: true };
-    }
-
-    await this.prisma.notificationLog.update({
-      where: { id },
+    await this.prisma.notificationLog.updateMany({
+      where: { id, ...this.visibleTo(user) },
       data: { readAt: new Date() },
     });
 
     return { success: true };
   }
 
-  async notify(payload: NotificationPayload) {
+  /** Un client ne voit que ses messages, jamais ceux destinés à l'équipe. */
+  private visibleTo(user: AuthenticatedUser) {
+    return user.role === UserRole.ADMIN
+      ? {}
+      : { customerId: user.sub, NOT: { type: { contains: '.admin' } } };
+  }
+
+  /**
+   * `emailText` remplace le message pour l'envoi seulement : ce qui contient un
+   * secret (lien de réinitialisation) n'est jamais enregistré.
+   */
+  async notify(payload: NotificationPayload, emailText?: string) {
     const notification = await this.prisma.notificationLog.create({
       data: {
         type: payload.type,
@@ -93,19 +83,55 @@ export class NotificationsService {
         orderId: payload.orderId,
         customerId: payload.customerId,
         metadata: payload.metadata ?? {},
-        status: payload.channel === 'sms' ? 'queued' : 'sent',
+        status: 'queued',
       },
     });
 
     if (payload.channel === 'sms') {
-      return this.sendSms(notification, payload);
+      return this.sendSms(notification, payload).catch((error) => {
+        this.logger.error(`SMS non envoyé : ${String(error)}`);
+        return this.prisma.notificationLog.update({
+          where: { id: notification.id },
+          data: { status: 'failed' },
+        });
+      });
     }
 
-    this.logger.log(
-      `[${payload.channel}] ${payload.type} -> ${payload.recipient} | ${payload.subject}`,
-    );
+    return this.sendEmail(notification, emailText ?? payload.message);
+  }
 
-    return notification;
+  /** Envoi par l'API Brevo ; « sent » n'est écrit que si le service a accepté. */
+  private async sendEmail(notification: NotificationLog, text: string) {
+    const apiKey = process.env.EMAIL_API_KEY;
+    const from = process.env.EMAIL_FROM;
+    let sent = false;
+
+    if (!apiKey || !from) {
+      this.logger.warn(`Email non configuré : ${notification.type} non envoyé.`);
+    } else {
+      try {
+        const response = await fetch(process.env.EMAIL_API_URL || 'https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sender: { email: from, name: COMPANY.displayName },
+            to: [{ email: notification.recipient }],
+            subject: notification.subject,
+            textContent: text,
+          }),
+          signal: AbortSignal.timeout(10_000),
+        });
+        sent = response.ok;
+        if (!sent) this.logger.error(`Email ${notification.type} refusé : ${response.status}`);
+      } catch (error) {
+        this.logger.error(`Email ${notification.type} non envoyé : ${String(error)}`);
+      }
+    }
+
+    return this.prisma.notificationLog.update({
+      where: { id: notification.id },
+      data: { status: sent ? 'sent' : 'failed' },
+    });
   }
 
   async notifyOrderCreated(params: {
@@ -115,7 +141,6 @@ export class NotificationsService {
     customerPhone?: string | null;
     customerName: string;
     amount: number;
-    paymentMethod: string;
     items?: OrderItemSummary[];
     shippingAddress?: string | null;
   }) {
@@ -125,16 +150,16 @@ export class NotificationsService {
         channel: 'email',
         recipient: params.customerEmail,
         subject: 'Commande enregistrée',
-        message: `Bonjour ${params.customerName}, votre commande ${params.orderId} a été enregistrée pour ${params.amount} FCFA avec le mode de paiement ${params.paymentMethod}.`,
+        message: `Bonjour ${params.customerName}, votre commande ${params.orderId} a été enregistrée pour ${params.amount} FCFA. Nous vous contacterons pour la confirmer.`,
         orderId: params.orderId,
         customerId: params.customerId,
       }),
       this.notify({
         type: 'order.created.admin',
         channel: 'email',
-        recipient: 'admin@d-solarandagri.local',
+        recipient: adminRecipient(),
         subject: 'Nouvelle commande reçue',
-        message: `Une nouvelle commande ${params.orderId} vient d'être créée pour ${params.amount} FCFA.`,
+        message: `Une nouvelle commande ${params.orderId} vient d'être passée sur le site pour ${params.amount} FCFA. Validez le devis dans D-Solar ERP.`,
         orderId: params.orderId,
         customerId: params.customerId,
       }),
@@ -157,57 +182,6 @@ export class NotificationsService {
     return Promise.all(notifications);
   }
 
-  async notifyPaymentPending(params: {
-    orderId: string;
-    customerId: string;
-    customerEmail: string;
-    customerName: string;
-    provider: string;
-    reference: string;
-    instructions?: string | null;
-  }) {
-    return this.notify({
-      type: 'payment.pending.customer',
-      channel: 'email',
-      recipient: params.customerEmail,
-      subject: 'Paiement en attente',
-      message: `Bonjour ${params.customerName}, votre paiement ${params.provider} est en attente. Référence: ${params.reference}.${params.instructions ? ` ${params.instructions}` : ''}`,
-      orderId: params.orderId,
-      customerId: params.customerId,
-      metadata: { provider: params.provider, reference: params.reference },
-    });
-  }
-
-  async notifyPaymentConfirmed(params: {
-    orderId: string;
-    customerId: string;
-    customerEmail: string;
-    customerName: string;
-    provider: string;
-    reference: string;
-  }) {
-    return Promise.all([
-      this.notify({
-        type: 'payment.confirmed.customer',
-        channel: 'email',
-        recipient: params.customerEmail,
-        subject: 'Paiement confirmé',
-        message: `Bonjour ${params.customerName}, votre paiement ${params.provider} a été confirmé. Référence: ${params.reference}.`,
-        orderId: params.orderId,
-        customerId: params.customerId,
-      }),
-      this.notify({
-        type: 'payment.confirmed.admin',
-        channel: 'email',
-        recipient: 'admin@d-solarandagri.local',
-        subject: 'Paiement confirmé',
-        message: `Le paiement ${params.reference} pour la commande ${params.orderId} a été confirmé.`,
-        orderId: params.orderId,
-        customerId: params.customerId,
-      }),
-    ]);
-  }
-
   async notifyContactReceived(params: {
     contactId: string;
     name: string;
@@ -217,7 +191,7 @@ export class NotificationsService {
     return this.notify({
       type: 'contact.received.admin',
       channel: 'email',
-      recipient: 'admin@d-solarandagri.local',
+      recipient: adminRecipient(),
       subject: `Nouveau message contact: ${params.subject}`,
       message: `Le contact ${params.name} (${params.email}) a envoyé un nouveau message. Identifiant: ${params.contactId}.`,
       metadata: { contactId: params.contactId },
@@ -302,7 +276,6 @@ export class NotificationsService {
     orderId: string;
     customerName: string;
     amount: number;
-    paymentMethod: string;
     items?: OrderItemSummary[];
     shippingAddress?: string | null;
   }): string {
@@ -315,7 +288,7 @@ export class NotificationsService {
       ? this.shorten(params.shippingAddress.split(',')[0], 14)
       : 'a confirmer';
 
-    return `D-Solar and Agri : commande #${orderReference} reçue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Paiement ${params.paymentMethod}. Livraison ${shippingLabel}. Merci.`;
+    return `D-Solar and Agri : commande #${orderReference} reçue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Livraison ${shippingLabel}. Merci.`;
   }
 
   private formatAmount(amount: number): string {
@@ -358,6 +331,7 @@ export class NotificationsService {
       `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(10_000),
         headers: {
           Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString('base64')}`,
           'Content-Type': 'application/x-www-form-urlencoded',

@@ -1,210 +1,203 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import * as crypto from 'crypto';
-import { PaginatedResponse } from '../../shared/pagination/paginated-response';
-import { CreateOrderDto, OrderItemDto } from './dto/create-order.dto';
-import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
+import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Order, Prisma, Product, User } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
 import { AuthenticatedUser } from '../../shared/interfaces/authenticated-user.interface';
 import { UserRole } from '../../shared/enums/user-role.enum';
-import { DomainEventBus } from '../../domain/common/events/domain-event.bus';
-import { IOrderRepository } from '../../domain/orders/repositories/order.repository.interface';
-import { OrderEntity } from '../../domain/orders/entities/order.entity';
+import { customerSelect } from '../../shared/security/user-selects';
 import { NotificationsService } from '../notifications/notifications.service';
+import { CreateOrderDto, OrderItemDto } from './dto/create-order.dto';
+import { ErpOrderState, ErpOrdersClient } from './erp-orders.client';
 
-type OrderItemSnapshot = {
+export type OrderItem = {
   productId: string;
   name: string;
   quantity: number;
   unitPrice: number;
+  taxRate?: number;
 };
 
+const REFRESH_MS = 10 * 60 * 1000;
+const include = { customer: { select: customerSelect } } satisfies Prisma.OrderInclude;
+
+/**
+ * Le site prend la commande ; D-Solar ERP la valide, la livre et la facture.
+ * Statut et facture affichés ici viennent toujours de l'ERP.
+ */
 @Injectable()
-export class OrdersService {
+export class OrdersService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(OrdersService.name);
+  private timer?: NodeJS.Timeout;
+
   constructor(
-    @Inject('IOrderRepository')
-    private readonly orderRepository: IOrderRepository,
-    private readonly eventBus: DomainEventBus,
-    private readonly notificationsService: NotificationsService,
+    private readonly prisma: PrismaService,
+    private readonly erp: ErpOrdersClient,
+    private readonly notifications: NotificationsService,
   ) {}
 
-  async findAll(
-    page = 1,
-    pageSize = 20,
-  ) {
-    const result = await this.orderRepository.findRawAllPaginated(page, pageSize);
-
-    return {
-      data: result.data,
-      meta: {
-        total: result.total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(result.total / pageSize) || 1,
-      },
-    };
-  }
-
-  async findMine(
-    userId: string,
-    page = 1,
-    pageSize = 20,
-  ) {
-    const result = await this.orderRepository.findRawByCustomerIdPaginated(userId, page, pageSize);
-
-    return {
-      data: result.data,
-      meta: {
-        total: result.total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(result.total / pageSize) || 1,
-      },
-    };
-  }
-
-  async getAdminSummary() {
-    return this.orderRepository.getAdminSummary();
-  }
-
-  async findOne(id: string) {
-    const order = await this.orderRepository.findRawById(id);
-    if (!order) {
-      throw new NotFoundException('Order not found');
+  onModuleInit() {
+    if (!this.erp.configured) {
+      this.logger.warn('ERP_API_URL / ERP_SITE_KEY absents : les commandes ne sont pas transmises à l’ERP.');
+      return;
     }
-    return order;
+    this.timer = setInterval(() => void this.synchronizeOpenOrders(), REFRESH_MS);
+    this.timer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.timer);
+  }
+
+  async findMine(userId: string, page = 1, pageSize = 20) {
+    const where = { customerId: userId };
+    const query = () =>
+      this.prisma.order.findMany({ where, include, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize });
+    const total = await this.prisma.order.count({ where });
+    let data = await query();
+    if (this.erp.configured) {
+      await Promise.all(data.filter(isOpen).map((order) => this.refresh(order)));
+      data = await query();
+    }
+    return { data, meta: { total, page, pageSize, totalPages: Math.ceil(total / pageSize) || 1 } };
   }
 
   async create(userId: string, dto: CreateOrderDto) {
-    const customer = await this.getCustomerOrThrow(userId);
-    const items = await this.validateAndBuildOrderItems(dto.items);
-    
-    // Domain logic: create order entity (handles calculation of total natively)
-    const orderId = crypto.randomUUID();
-    const order = OrderEntity.create(
-      orderId,
-      customer.id,
-      items,
-      dto.paymentMethod,
-      dto.shippingAddress
-    );
+    const customer = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!customer) throw new NotFoundException('Compte introuvable.');
+    const lines = await this.checkItems(dto.items);
+    const items: OrderItem[] = lines.map(({ product, quantity }) => ({
+      productId: product.id,
+      name: product.name,
+      quantity,
+      unitPrice: Number(product.price),
+      ...(product.taxRate === null ? {} : { taxRate: product.taxRate }),
+    }));
+    const order = await this.save(userId, items, dto.shippingAddress);
 
-    // Delegate to repository to save transaction
-    const saved = await this.orderRepository.saveOrderTransaction(order, items);
-
-    // Publish domain events
-    for (const event of order.getUncommittedEvents()) {
-      this.eventBus.publish(event);
+    if (this.erp.configured) {
+      try {
+        await this.send(order, customer, lines);
+      } catch (error) {
+        // Refusée ou non reçue par l'ERP : la commande n'existe pas.
+        await this.discard(order.id, items);
+        throw error;
+      }
     }
-    order.markEventsAsCommitted();
 
-    await this.notificationsService.notifyOrderCreated({
+    const saved = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include });
+    await this.notifications.notifyOrderCreated({
       orderId: saved.id,
       customerId: customer.id,
       customerEmail: customer.email,
       customerPhone: customer.phone,
       customerName: `${customer.firstName} ${customer.lastName}`.trim(),
       amount: Number(saved.totalAmount),
-      paymentMethod: dto.paymentMethod,
       items,
       shippingAddress: saved.shippingAddress,
     });
-
     return saved;
   }
 
-  async updateStatus(
-    id: string,
-    dto: UpdateOrderStatusDto,
-    actor: AuthenticatedUser,
-  ) {
-    this.assertAdmin(actor);
-    
-    // Domain repository
-    const order = await this.orderRepository.findById(id);
-    if (!order) {
-      throw new NotFoundException('Order not found');
-    }
-
-    // Use entity behavior instead of anemic derivation logic
-    order.changeStatus(dto.status, actor.sub);
-
-    // Save entity
-    await this.orderRepository.save(order);
-
-    // Publish domain events
-    for (const event of order.getUncommittedEvents()) {
-      this.eventBus.publish(event);
-    }
-    order.markEventsAsCommitted();
-
-    return this.orderRepository.findRawById(id);
+  /** Devis de l'ERP, puis facture dès qu'elle est émise. */
+  async document(id: string, actor: AuthenticatedUser): Promise<Buffer> {
+    const order = await this.prisma.order.findUnique({ where: { id }, select: { customerId: true, erpReference: true } });
+    const allowed = order && (order.customerId === actor.sub || actor.role === UserRole.ADMIN);
+    if (!allowed || !order.erpReference) throw new NotFoundException('Document introuvable.');
+    return this.erp.document(order.erpReference);
   }
 
-  private async getCustomerOrThrow(userId: string) {
-    const customer = await this.orderRepository.findCustomerById(userId);
-    if (!customer) {
-      throw new NotFoundException('Customer not found');
-    }
-    return customer;
+  async synchronizeOpenOrders(): Promise<void> {
+    const orders = await this.prisma.order.findMany({
+      where: { status: { in: ['pending', 'paid', 'shipped'] }, erpReference: { not: null } },
+      orderBy: { updatedAt: 'asc' },
+      take: 100,
+    });
+    for (const order of orders) await this.refresh(order);
   }
 
-  private async validateAndBuildOrderItems(
-    items: OrderItemDto[],
-  ): Promise<OrderItemSnapshot[]> {
-    const productIds = items.map((item) => item.productId);
-    this.assertNoDuplicateProductIds(productIds);
+  private async refresh(order: Order): Promise<void> {
+    if (!order.erpReference) return;
+    try {
+      await this.prisma.order.update({ where: { id: order.id }, data: fromErp(await this.erp.status(order.erpReference)) });
+    } catch (error) {
+      // L'ERP momentanément absent ne doit pas empêcher de consulter ses commandes.
+      this.logger.warn(`Commande ${order.id} non actualisée : ${String(error)}`);
+    }
+  }
 
-    const products = await this.orderRepository.findProductsByIds(productIds);
+  private async send(order: Order, customer: User, lines: { product: Product; quantity: number }[]) {
+    const state = await this.erp.send({
+      siteOrderId: order.id,
+      customer: {
+        name: `${customer.firstName} ${customer.lastName}`.trim(),
+        email: customer.email,
+        phone: customer.phone,
+        address: order.shippingAddress,
+      },
+      lines: lines.map(({ product, quantity }) => ({
+        sku: product.sku ?? product.id,
+        quantity,
+        unitPriceTtc: Number(product.price),
+      })),
+    });
+    await this.prisma.order.update({ where: { id: order.id }, data: fromErp(state) });
+  }
 
-    return items.map((item) => {
-      const product = products.find((p) => p.id === item.productId);
-      if (!product) {
-        throw new NotFoundException(`Product ${item.productId} not found`);
+  private save(customerId: string, items: OrderItem[], shippingAddress?: string) {
+    return this.prisma.$transaction(async (tx) => {
+      // La condition « stock >= quantité » est évaluée par la base : deux
+      // commandes simultanées ne peuvent pas vendre la même unité.
+      for (const item of items) {
+        const { count } = await tx.product.updateMany({
+          where: { id: item.productId, stock: { gte: item.quantity } },
+          data: { stock: { decrement: item.quantity } },
+        });
+        if (count === 0) throw new BadRequestException(`Stock insuffisant pour ${item.name}`);
       }
-      this.assertProductCanBeOrdered(product, item.quantity);
-
-      return {
-        productId: product.id,
-        name: product.name,
-        quantity: item.quantity,
-        unitPrice: Number(product.price),
-      };
+      return tx.order.create({
+        data: {
+          customerId,
+          items: items as unknown as Prisma.InputJsonValue,
+          totalAmount: items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
+          paymentMethod: '',
+          shippingAddress: shippingAddress ?? null,
+        },
+      });
     });
   }
 
-  private assertNoDuplicateProductIds(productIds: string[]): void {
-    if (new Set(productIds).size !== productIds.length) {
-      throw new BadRequestException('Duplicate products are not allowed');
-    }
+  private async discard(orderId: string, items: OrderItem[]) {
+    await this.prisma.$transaction([
+      this.prisma.order.delete({ where: { id: orderId } }),
+      ...items.map((item) =>
+        this.prisma.product.updateMany({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } }),
+      ),
+    ]);
   }
 
-  private assertProductCanBeOrdered(
-    product: { isApproved: boolean; stock: number; name: string; id: string; category: string },
-    quantity: number,
-  ): void {
-    if (!product.isApproved) {
-      throw new ForbiddenException(`Product ${product.id} is not approved`);
-    }
-    if (product.category.toLowerCase() === 'kit') {
-      throw new BadRequestException(
-        `Le kit ${product.name} est disponible uniquement sur devis.`,
-      );
-    }
-    if (product.stock < quantity) {
-      throw new BadRequestException(
-        `Insufficient stock for product ${product.name}`,
-      );
-    }
+  private async checkItems(items: OrderItemDto[]) {
+    const ids = items.map((item) => item.productId);
+    if (new Set(ids).size !== ids.length) throw new BadRequestException('Un produit figure deux fois dans la commande.');
+    const products = await this.prisma.product.findMany({ where: { id: { in: ids } } });
+    return items.map(({ productId, quantity }) => {
+      const product = products.find((item) => item.id === productId);
+      if (!product || !product.isApproved) throw new NotFoundException('Un produit du panier n’est plus en vente.');
+      if (product.category.toLowerCase() === 'kit') {
+        throw new BadRequestException(`Le kit ${product.name} est disponible uniquement sur devis.`);
+      }
+      if (product.stock < quantity) throw new BadRequestException(`Stock insuffisant pour ${product.name}`);
+      return { product, quantity };
+    });
   }
+}
 
-  private assertAdmin(actor: AuthenticatedUser): void {
-    if (actor.role !== UserRole.ADMIN) {
-      throw new ForbiddenException('Only admins can update order status');
-    }
-  }
+const isOpen = (order: Order) => !['delivered', 'cancelled'].includes(order.status);
+
+function fromErp(state: ErpOrderState): Prisma.OrderUpdateInput {
+  return {
+    erpReference: state.reference,
+    erpNumber: state.number,
+    erpReserved: state.reserved,
+    erpInvoiceNumber: state.invoiceNumber,
+    status: state.status,
+  };
 }

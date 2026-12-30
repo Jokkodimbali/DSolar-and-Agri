@@ -37,7 +37,7 @@
       </RouterLink>
     </div>
 
-    <p class="mt-12 text-xs text-slate-400 font-medium">
+    <p class="mt-12 text-xs text-slate-500 font-medium">
       Besoin d'aide ? <RouterLink to="/contact" class="text-brand-600 hover:underline font-bold">Contactez-nous</RouterLink>
     </p>
   </div>

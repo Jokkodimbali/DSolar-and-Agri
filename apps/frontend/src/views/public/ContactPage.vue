@@ -7,7 +7,7 @@
           <MessageSquareIcon class="h-7 w-7 text-white" />
         </div>
         <h1 class="font-display text-4xl font-extrabold sm:text-5xl">Contactez-nous</h1>
-        <p class="mt-4 text-lg text-slate-400">
+        <p class="mt-4 text-lg text-slate-500">
           Notre équipe est disponible du lundi au vendredi, de 8h à 18h (WAT). Réponse garantie sous 24h.
         </p>
       </div>
@@ -45,7 +45,7 @@
               <div>
                 <label class="mb-1.5 block text-sm font-semibold text-slate-700">Prénom</label>
                 <div class="relative">
-                  <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     v-model="form.firstName"
                     type="text"
@@ -58,7 +58,7 @@
               <div>
                 <label class="mb-1.5 block text-sm font-semibold text-slate-700">Nom</label>
                 <div class="relative">
-                  <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <input
                     v-model="form.lastName"
                     type="text"
@@ -73,7 +73,7 @@
             <div>
               <label class="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
               <div class="relative">
-                <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   v-model="form.email"
                   type="email"
@@ -87,7 +87,7 @@
             <div>
               <label class="mb-1.5 block text-sm font-semibold text-slate-700">Téléphone (optionnel)</label>
               <div class="relative">
-                <PhoneIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <PhoneIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input
                   v-model="form.phone"
                   type="tel"
@@ -100,7 +100,7 @@
             <div>
               <label class="mb-1.5 block text-sm font-semibold text-slate-700">Sujet</label>
               <div class="relative">
-                <TagIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <TagIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <select
                   v-model="form.subject"
                   class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100"
@@ -117,7 +117,7 @@
             <div>
               <label class="mb-1.5 block text-sm font-semibold text-slate-700">Message</label>
               <div class="relative">
-                <MessageSquareIcon class="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+                <MessageSquareIcon class="absolute left-3.5 top-3.5 h-4 w-4 text-slate-500" />
                 <textarea
                   v-model="form.message"
                   rows="5"
@@ -161,7 +161,7 @@
             <div class="mt-3 space-y-2">
               <div v-for="day in hours" :key="day.day" class="flex items-center justify-between text-sm">
                 <span class="text-slate-600">{{ day.day }}</span>
-                <span class="font-semibold" :class="day.open ? 'text-emerald-600' : 'text-slate-400'">
+                <span class="font-semibold" :class="day.open ? 'text-emerald-600' : 'text-slate-500'">
                   {{ day.hours }}
                 </span>
               </div>
@@ -185,7 +185,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
-              <p class="text-xs text-slate-400">
+              <p class="text-xs text-slate-500">
                 Coordonnées GPS : {{ company.coordinates.lat }}, {{ company.coordinates.lng }}
               </p>
               <a
@@ -389,7 +389,7 @@ const socials = [
 const faqs = [
   {
     q: 'Comment passer une commande ?',
-    a: 'Ajoutez les produits à votre panier, puis validez votre commande par virement bancaire. Vous recevrez une confirmation par email.',
+    a: 'Ajoutez les produits à votre panier, puis validez votre commande. Notre équipe vous contacte pour la confirmer ; aucun paiement n’est demandé en ligne.',
   },
   {
     q: 'Quels sont les délais de livraison ?',

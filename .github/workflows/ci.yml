@@ -11,6 +11,17 @@ jobs:
     name: Verify application
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: velox_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,6 +41,11 @@ jobs:
       - name: Build backend and frontend
         run: npm run build
 
+      - name: Backend integration tests
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:test@localhost:5432/velox_test
+        run: npm test -w apps/backend
+
       - name: Build backend Docker image
         run: docker build -f apps/backend/Dockerfile -t d-solarandagri-backend:ci apps/backend
 
@@ -45,6 +61,7 @@ jobs:
       LWS_SSH_PRIVATE_KEY: ${{ secrets.LWS_SSH_PRIVATE_KEY }}
       LWS_APP_DIR: ${{ secrets.LWS_APP_DIR }}
       LWS_PM2_APP_NAME: ${{ secrets.LWS_PM2_APP_NAME }}
+      LWS_SSH_KNOWN_HOSTS: ${{ secrets.LWS_SSH_KNOWN_HOSTS }}
 
     steps:
       - name: Checkout
@@ -68,7 +85,15 @@ jobs:
           printf '%s\n' "$LWS_SSH_PRIVATE_KEY" > "$KEY_FILE"
           chmod 600 "$KEY_FILE"
 
-          ssh -i "$KEY_FILE" -p "$SSH_PORT" -o StrictHostKeyChecking=no "$LWS_SSH_USER@$LWS_SSH_HOST" \
+          # Avec l'empreinte du serveur en secret, on refuse tout autre serveur.
+          HOST_CHECK=(-o StrictHostKeyChecking=no)
+          if [ -n "${LWS_SSH_KNOWN_HOSTS:-}" ]; then
+            HOSTS_FILE="$(mktemp)"
+            printf '%s\n' "$LWS_SSH_KNOWN_HOSTS" > "$HOSTS_FILE"
+            HOST_CHECK=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOSTS_FILE")
+          fi
+
+          ssh -i "$KEY_FILE" -p "$SSH_PORT" "${HOST_CHECK[@]}" "$LWS_SSH_USER@$LWS_SSH_HOST" \
             "bash -s" -- "$LWS_APP_DIR" "$GITHUB_SHA" "$PM2_APP_NAME" << 'EOF'
             set -e
             APP_DIR="$1"

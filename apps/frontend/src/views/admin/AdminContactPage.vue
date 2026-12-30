@@ -21,12 +21,12 @@
 
     <div class="mb-6 grid gap-4 md:grid-cols-3">
       <div class="rounded-2xl border border-slate-200 bg-white p-5">
-        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Total messages</p>
+        <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Total messages</p>
         <p class="mt-2 text-3xl font-extrabold text-slate-900">{{ messages.length }}</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-5 md:col-span-2">
         <label class="relative block">
-          <SearchIcon class="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <SearchIcon class="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             v-model="search"
             type="text"
@@ -71,7 +71,7 @@
           </div>
 
           <div class="flex items-start justify-between gap-3 lg:block lg:text-right">
-            <p class="text-xs font-semibold text-slate-400">{{ formatDate(message.createdAt) }}</p>
+            <p class="text-xs font-semibold text-slate-500">{{ formatDate(message.createdAt) }}</p>
             <a
               :href="replyUrl(message)"
               target="_blank"

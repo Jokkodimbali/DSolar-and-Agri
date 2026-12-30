@@ -28,7 +28,7 @@
         <div class="hidden sm:flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
           <button
             @click="viewMode = 'grid'"
-            :class="viewMode === 'grid' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'"
+            :class="viewMode === 'grid' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-600'"
             class="h-8 w-8 flex items-center justify-center rounded-lg transition"
             title="Affichage grille"
           >
@@ -36,7 +36,7 @@
           </button>
           <button
             @click="viewMode = 'list'"
-            :class="viewMode === 'list' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-600'"
+            :class="viewMode === 'list' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-600'"
             class="h-8 w-8 flex items-center justify-center rounded-lg transition"
             title="Affichage liste"
           >
@@ -83,7 +83,7 @@
       <!-- Desktop sidebar -->
       <aside class="hidden h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-card lg:block">
         <div class="mb-6 flex items-center gap-2">
-          <FilterIcon class="h-4 w-4 text-slate-400" />
+          <FilterIcon class="h-4 w-4 text-slate-500" />
           <h2 class="font-display text-lg font-extrabold text-slate-900">Filtres</h2>
           <span v-if="activeFilterCount > 0" class="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[10px] font-black text-white">
             {{ activeFilterCount }}
@@ -105,7 +105,7 @@
           class="flex flex-col items-center justify-center rounded-3xl border border-slate-100 bg-white py-24 shadow-card"
         >
           <Loader2Icon class="mb-3 h-8 w-8 animate-spin text-brand-500" />
-          <p class="text-sm font-medium italic text-slate-400">Chargement du catalogue…</p>
+          <p class="text-sm font-medium italic text-slate-500">Chargement du catalogue…</p>
         </div>
 
         <template v-else>
@@ -141,13 +141,13 @@
                   <div>
                     <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-[10px] font-bold text-brand-600 uppercase tracking-wider">{{ product.category }}</span>
                     <h3 class="mt-1.5 text-base font-bold text-slate-900 group-hover:text-brand-600 transition truncate">{{ product.name }}</h3>
-                    <p class="text-xs text-slate-400 mt-1">{{ product.wattage }}W</p>
+                    <p v-if="product.wattage" class="text-xs text-slate-500 mt-1">{{ product.wattage }}W</p>
                   </div>
                   <p
                     v-if="!isKitProduct(product)"
                     class="text-xl font-black text-slate-900 tabular-nums shrink-0"
                   >
-                    {{ formatPrice(product.price) }} <span class="text-xs font-medium text-slate-400">FCFA</span>
+                    {{ formatPrice(product.price) }} <span class="text-xs font-medium text-slate-500">FCFA</span>
                   </p>
                   <p v-else class="max-w-[11rem] text-right text-xs font-bold leading-snug text-slate-600">
                     Prix sur devis selon besoin, installation et secteur
@@ -184,7 +184,7 @@
               <PackageSearchIcon class="h-8 w-8 text-slate-300" />
             </div>
             <p class="font-bold text-slate-700">Aucun produit trouvé</p>
-            <p class="mt-1 text-sm text-slate-400">Essayez de modifier vos filtres.</p>
+            <p class="mt-1 text-sm text-slate-500">Essayez de modifier vos filtres.</p>
             <button
               @click="resetFilters"
               class="mt-6 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
@@ -198,13 +198,13 @@
             <button
               @click="goToPage(currentPage - 1)"
               :disabled="currentPage <= 1"
-              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600 disabled:opacity-30 disabled:cursor-not-allowed"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-brand-200 hover:text-brand-600 disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeftIcon class="h-4 w-4" />
             </button>
 
             <template v-for="page in visiblePages" :key="page">
-              <span v-if="page === '...'" class="flex h-10 w-10 items-center justify-center text-slate-400 font-bold">…</span>
+              <span v-if="page === '...'" class="flex h-10 w-10 items-center justify-center text-slate-500 font-bold">…</span>
               <button
                 v-else
                 @click="goToPage(Number(page))"
@@ -218,14 +218,14 @@
             <button
               @click="goToPage(currentPage + 1)"
               :disabled="currentPage >= (meta.totalPages || 1)"
-              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400 transition hover:border-brand-200 hover:text-brand-600 disabled:opacity-30 disabled:cursor-not-allowed"
+              class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-brand-200 hover:text-brand-600 disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRightIcon class="h-4 w-4" />
             </button>
           </div>
 
           <!-- Pagination info -->
-          <p v-if="meta.total > 0" class="mt-4 text-center text-xs text-slate-400 font-medium">
+          <p v-if="meta.total > 0" class="mt-4 text-center text-xs text-slate-500 font-medium">
             Page {{ currentPage }} sur {{ meta.totalPages }} · {{ meta.total }} produits au total
           </p>
         </template>

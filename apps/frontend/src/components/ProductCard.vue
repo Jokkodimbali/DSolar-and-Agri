@@ -20,7 +20,7 @@
         </span>
       </div>
       <!-- Wattage badge -->
-      <div class="absolute right-3 top-3">
+      <div v-if="product.wattage" class="absolute right-3 top-3">
         <span class="flex items-center gap-1 rounded-lg bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold text-white">
           <ZapIcon class="h-2.5 w-2.5" />
           {{ product.wattage }}W
@@ -34,7 +34,7 @@
         <h3 class="line-clamp-2 text-sm font-bold leading-snug text-slate-900 transition hover:text-brand-600">
           {{ product.name }}
         </h3>
-        <p class="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+        <p class="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
           Neuf · Garanti
         </p>
       </RouterLink>
@@ -42,14 +42,14 @@
       <div class="mt-5 flex items-end justify-between border-t border-slate-100 pt-4">
         <!-- Price -->
         <div v-if="!isKit">
-          <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Prix TTC</p>
+          <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Prix TTC</p>
           <p class="mt-0.5 font-display text-xl font-black tabular-nums text-slate-900">
             {{ formatPrice(product.price) }}
-            <span class="text-[10px] font-bold text-slate-400">FCFA</span>
+            <span class="text-[10px] font-bold text-slate-500">FCFA</span>
           </p>
         </div>
         <div v-else class="max-w-[9rem]">
-          <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">Prix sur devis</p>
+          <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Prix sur devis</p>
           <p class="mt-1 text-xs font-bold leading-snug text-slate-700">
             Demander un devis par WhatsApp ou mail
           </p>

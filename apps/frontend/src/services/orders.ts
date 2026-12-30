@@ -3,7 +3,6 @@ import type {
   CreateOrderPayload,
   Order,
   OrderQueryParams,
-  OrderStatus,
   PaginatedResult,
   PaginationMeta,
 } from '../types/models';
@@ -35,13 +34,14 @@ const normalizeOrder = (raw: unknown): Order => {
             name: String(itemRecord.name ?? 'Produit'),
             quantity: Number(itemRecord.quantity ?? 0),
             unitPrice: Number(itemRecord.unitPrice ?? 0),
+            ...(itemRecord.taxRate === undefined ? {} : { taxRate: Number(itemRecord.taxRate) }),
           };
         })
       : [],
     totalAmount: Number(record.totalAmount ?? 0),
     status: String(record.status ?? 'pending') as Order['status'],
-    paymentMethod: String(record.paymentMethod ?? ''),
-    paymentStatus: String(record.paymentStatus ?? 'pending'),
+    erpNumber: typeof record.erpNumber === 'string' ? record.erpNumber : null,
+    erpInvoiceNumber: typeof record.erpInvoiceNumber === 'string' ? record.erpInvoiceNumber : null,
     shippingAddress:
       typeof record.shippingAddress === 'string' ? record.shippingAddress : null,
     createdAt: String(record.createdAt ?? ''),
@@ -72,7 +72,8 @@ const normalizeMeta = (
 };
 
 export const createOrder = async (payload: CreateOrderPayload): Promise<Order> => {
-  const { data } = await api.post('/orders', payload);
+  // L'ERP peut sortir de veille au moment de la commande.
+  const { data } = await api.post('/orders', payload, { timeout: 90_000 });
   return normalizeOrder(data);
 };
 
@@ -90,41 +91,13 @@ export const fetchMyOrders = async (
   };
 };
 
-export const fetchAdminOrders = async (
-  params: OrderQueryParams = {},
-): Promise<PaginatedResult<Order>> => {
-  const { data } = await api.get('/orders', { params });
-  const items = Array.isArray(data?.data) ? data.data.map(normalizeOrder) : [];
-  const fallbackPage = params.page ?? 1;
-  const fallbackPageSize = params.limit ?? (items.length || 20);
-
-  return {
-    data: items,
-    meta: normalizeMeta(data?.meta, fallbackPage, fallbackPageSize, items.length),
-  };
-};
-
-export type AdminOrderSummary = {
-  revenue: number;
-  paidOrders: number;
-  totalOrders: number;
-  statusCounts: Partial<Record<OrderStatus, number>>;
-};
-
-export const fetchAdminOrderSummary = async (): Promise<AdminOrderSummary> => {
-  const { data } = await api.get('/orders/summary');
-  return {
-    revenue: Number(data?.revenue ?? 0),
-    paidOrders: Number(data?.paidOrders ?? 0),
-    totalOrders: Number(data?.totalOrders ?? 0),
-    statusCounts: asApiRecord(data?.statusCounts) as Partial<Record<OrderStatus, number>>,
-  };
-};
-
-export const updateOrderStatus = async (
-  orderId: string,
-  status: OrderStatus,
-): Promise<Order> => {
-  const { data } = await api.patch(`/orders/${orderId}/status`, { status });
-  return normalizeOrder(data);
+/** Devis, puis facture : le PDF est celui de D-Solar ERP. */
+export const downloadOrderDocument = async (order: Order): Promise<void> => {
+  const { data } = await api.get(`/orders/${order.id}/document`, { responseType: 'blob', timeout: 90_000 });
+  const url = URL.createObjectURL(data as Blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${order.erpInvoiceNumber ?? order.erpNumber ?? 'commande'}.pdf`;
+  link.click();
+  URL.revokeObjectURL(url);
 };

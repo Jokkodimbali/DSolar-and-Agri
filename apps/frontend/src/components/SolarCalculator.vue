@@ -49,11 +49,11 @@
       <div class="flex flex-col justify-center rounded-3xl bg-ink p-8 text-white">
         <p class="section-label mb-4 text-brand-400">Recommandation système</p>
         <p class="font-display text-5xl font-extrabold text-white">
-          {{ recommendedPower }}<span class="ml-1 text-xl font-bold text-slate-400">kW</span>
+          {{ recommendedPower }}<span class="ml-1 text-xl font-bold text-slate-500">kW</span>
         </p>
-        <p class="mt-2 text-sm text-slate-400">Puissance installée suggérée</p>
+        <p class="mt-2 text-sm text-slate-500">Puissance installée suggérée</p>
         <div class="mt-6 border-t border-white/10 pt-6">
-          <p class="text-xs leading-relaxed text-slate-400">
+          <p class="text-xs leading-relaxed text-slate-500">
             {{ recommendedPanels }} panneaux 550W · Batterie {{ batteryCapacity }} kWh ·
             Onduleur hybride adapté. Estimation à titre indicatif.
           </p>

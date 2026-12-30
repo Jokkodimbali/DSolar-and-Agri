@@ -10,7 +10,7 @@
         </h1>
       </div>
       <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-card">
-        <LayoutDashboardIcon class="h-6 w-6 text-slate-400" />
+        <LayoutDashboardIcon class="h-6 w-6 text-slate-500" />
       </div>
     </div>
 
@@ -25,10 +25,10 @@
           <div class="flex h-10 w-10 items-center justify-center rounded-xl transition group-hover:scale-110" :class="stat.color">
             <component :is="stat.icon" class="h-5 w-5" />
           </div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ stat.label }}</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ stat.label }}</p>
         </div>
         <p class="text-3xl font-extrabold text-slate-900">{{ stat.value }}</p>
-        <p class="mt-1.5 text-xs font-medium text-slate-400">{{ stat.description }}</p>
+        <p class="mt-1.5 text-xs font-medium text-slate-500">{{ stat.description }}</p>
       </div>
     </div>
 
@@ -51,7 +51,7 @@
       <!-- Loading -->
       <div v-if="loadingOrders" class="flex flex-col items-center justify-center py-20">
         <Loader2Icon class="mb-3 h-8 w-8 animate-spin text-brand-400" />
-        <p class="text-sm font-medium italic text-slate-400">Chargement des commandes…</p>
+        <p class="text-sm font-medium italic text-slate-500">Chargement des commandes…</p>
       </div>
 
       <!-- Empty state -->
@@ -63,7 +63,7 @@
           <PackageIcon class="h-8 w-8 text-slate-300" />
         </div>
         <p class="font-bold text-slate-700">Aucune commande pour l'instant</p>
-        <p class="mt-1 text-sm text-slate-400">Vos commandes apparaîtront ici après votre premier achat.</p>
+        <p class="mt-1 text-sm text-slate-500">Vos commandes apparaîtront ici après votre premier achat.</p>
         <RouterLink
           to="/products"
           class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
@@ -89,7 +89,7 @@
               <p class="text-sm font-extrabold text-slate-900">
                 Commande <span class="font-mono text-brand-700">#{{ order.id.slice(-8).toUpperCase() }}</span>
               </p>
-              <p class="mt-0.5 text-xs text-slate-400">{{ formatDate(order.createdAt) }}</p>
+              <p class="mt-0.5 text-xs text-slate-500">{{ formatDate(order.createdAt) }}</p>
               <p class="mt-1.5 text-xs font-medium text-slate-500">
                 {{ summarizeItems(order.items) }}
               </p>
@@ -107,7 +107,7 @@
             </span>
             <p class="font-display text-base font-extrabold tabular-nums text-slate-900">
               {{ formatPrice(order.totalAmount) }}
-              <span class="text-[10px] font-bold text-slate-400">FCFA</span>
+              <span class="text-[10px] font-bold text-slate-500">FCFA</span>
             </p>
           </div>
         </div>
@@ -125,7 +125,7 @@
           class="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-6 text-center transition hover:border-brand-100 hover:bg-white hover:shadow-card"
         >
           <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-slate-100 transition group-hover:bg-brand-50 group-hover:ring-brand-100">
-            <component :is="action.icon" class="h-4 w-4 text-slate-400 transition group-hover:text-brand-600" />
+            <component :is="action.icon" class="h-4 w-4 text-slate-500 transition group-hover:text-brand-600" />
           </div>
           <span class="text-xs font-bold text-slate-600 group-hover:text-slate-900">{{ action.label }}</span>
         </RouterLink>

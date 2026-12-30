@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-2xl bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 overflow-hidden border border-slate-100">
+  <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card">
       <div class="grid md:grid-cols-[1fr_280px]">
         
         <!-- Form section -->
@@ -20,7 +20,7 @@
           <form @submit.prevent="submit" class="space-y-6">
             <div class="grid gap-4 md:grid-cols-2">
               <div class="space-y-1.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Prénom</label>
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Prénom</label>
                 <input 
                   v-model="form.firstName" 
                   type="text" 
@@ -30,7 +30,7 @@
                 />
               </div>
               <div class="space-y-1.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Nom</label>
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Nom</label>
                 <input 
                   v-model="form.lastName" 
                   type="text" 
@@ -42,7 +42,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email professionnel</label>
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email professionnel</label>
               <input 
                 v-model="form.email" 
                 type="email" 
@@ -53,7 +53,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <label class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Mot de passe</label>
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Mot de passe</label>
               <div class="relative">
                 <input 
                   v-model="form.password" 
@@ -66,14 +66,15 @@
                 <button 
                   type="button" 
                   @click="showPassword = !showPassword"
-                  class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-600 transition"
+              :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-brand-600 transition"
                   :title="showPassword ? 'Cacher' : 'Afficher'"
                 >
                   <EyeIcon v-if="!showPassword" class="h-5 w-5" />
                   <EyeOffIcon v-else class="h-5 w-5" />
                 </button>
               </div>
-              <p class="text-[10px] text-slate-400 font-medium ml-1">Minimum 8 caractères requis.</p>
+              <p class="text-[10px] text-slate-500 font-medium ml-1">Minimum 8 caractères requis.</p>
             </div>
 
             <div class="pt-4">
@@ -108,15 +109,15 @@
             </div>
             <h3 class="text-lg font-bold mb-4">Avantages Client</h3>
             <ul class="space-y-4">
-              <li class="flex items-start gap-3 text-xs text-slate-400 leading-relaxed">
+              <li class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
                 Accès aux meilleurs installateurs certifiés
               </li>
-              <li class="flex items-start gap-3 text-xs text-slate-400 leading-relaxed">
+              <li class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
-                Paiement sécurisé par virement bancaire
+                Suivi de vos commandes et factures en ligne
               </li>
-              <li class="flex items-start gap-3 text-xs text-slate-400 leading-relaxed">
+              <li class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
                 Garantie constructeur sur tout le matériel
               </li>
@@ -125,7 +126,7 @@
 
           <div class="mt-8 border-t border-slate-800 pt-8">
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Sécurité</p>
-            <p class="text-[10px] text-slate-400 leading-relaxed italic">
+            <p class="text-[10px] text-slate-500 leading-relaxed italic">
               Vos données sont protégées par un chiffrement de bout en bout.
             </p>
           </div>

@@ -4,12 +4,16 @@ import * as argon2 from 'argon2';
 const prisma = new PrismaClient();
 
 const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL ?? 'admin@d-solarandagri.com';
-const SUPERADMIN_PASSWORD = process.env.SUPERADMIN_PASSWORD ?? 'Password123!';
+const SUPERADMIN_PASSWORD = process.env.SUPERADMIN_PASSWORD;
 const SUPERADMIN_FIRST_NAME = process.env.SUPERADMIN_FIRST_NAME ?? 'Super';
 const SUPERADMIN_LAST_NAME = process.env.SUPERADMIN_LAST_NAME ?? 'Admin';
 const SUPERADMIN_PHONE = process.env.SUPERADMIN_PHONE ?? '770000000';
 
 async function main() {
+  if (!SUPERADMIN_PASSWORD || SUPERADMIN_PASSWORD.length < 12) {
+    throw new Error('Définissez SUPERADMIN_PASSWORD (12 caractères au minimum).');
+  }
+
   console.log('Seeding superadmin account...');
 
   const passwordHash = await argon2.hash(SUPERADMIN_PASSWORD);

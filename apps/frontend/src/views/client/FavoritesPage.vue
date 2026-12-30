@@ -70,10 +70,10 @@
             <div class="mt-2 flex items-center justify-between">
               <p v-if="!isKitProduct(item)" class="text-lg font-black text-slate-900 tabular-nums">
                 {{ formatPrice(item.price) }}
-                <span class="text-xs font-medium text-slate-400">FCFA</span>
+                <span class="text-xs font-medium text-slate-500">FCFA</span>
               </p>
               <p v-else class="text-xs font-bold leading-snug text-slate-600">Prix sur devis</p>
-              <p v-if="item.wattage" class="text-xs font-bold text-slate-400">{{ item.wattage }}W</p>
+              <p v-if="item.wattage" class="text-xs font-bold text-slate-500">{{ item.wattage }}W</p>
             </div>
 
             <!-- Actions -->
@@ -91,6 +91,7 @@
               </a>
               <RouterLink
                 :to="`/products/${item.id}`"
+                :aria-label="`Voir la fiche de ${item.name}`"
                 class="h-9 w-9 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:border-brand-200 hover:text-brand-600 transition"
               >
                 <ArrowRightIcon class="h-4 w-4" />
@@ -104,7 +105,7 @@
       <div class="mt-10 text-center">
         <button
           @click="favorites.clear()"
-          class="text-xs font-bold text-slate-400 hover:text-rose-500 transition uppercase tracking-widest"
+          class="text-xs font-bold text-slate-500 hover:text-rose-500 transition uppercase tracking-widest"
         >
           Vider la liste de souhaits
         </button>

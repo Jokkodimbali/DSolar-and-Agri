@@ -26,23 +26,15 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import {
-  BoxIcon,
   ClapperboardIcon,
   ExternalLinkIcon,
   MailIcon,
-  PackageIcon,
   SettingsIcon,
-  ShieldIcon,
-  UsersIcon,
 } from 'lucide-vue-next';
 
 const items = [
-  { to: '/admin', label: 'Inventaire', icon: BoxIcon },
-  { to: '/admin/orders', label: 'Commandes', icon: PackageIcon },
-  { to: '/admin/payments', label: 'Paiements', icon: ShieldIcon },
-  { to: '/admin/contact', label: 'Messages', icon: MailIcon },
   { to: '/admin/realisations', label: 'Réalisations', icon: ClapperboardIcon },
-  { to: '/admin/users', label: 'Utilisateurs', icon: UsersIcon },
+  { to: '/admin/contact', label: 'Messages', icon: MailIcon },
   { to: '/admin/settings', label: 'Paramètres', icon: SettingsIcon },
 ];
 </script>

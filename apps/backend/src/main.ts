@@ -13,6 +13,13 @@ const rootHealthPayload = () => ({
   timestamp: new Date().toISOString(),
 });
 
+function allowedOrigins(): string[] {
+  const configured = (process.env.CORS_ORIGINS ?? '').split(',');
+  const defaults = ['https://www.d-solarandagri.com', 'https://d-solarandagri.com', process.env.FRONTEND_URL ?? ''];
+  const local = process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173', 'http://localhost:4173'];
+  return [...configured, ...defaults, ...local].map((origin) => origin.trim().replace(/\/+$/, '')).filter(Boolean);
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   const expressApp = app as unknown as NestExpressApplication;
@@ -21,10 +28,18 @@ async function bootstrap() {
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);
 
-  app.enableCors({
-    origin: true,
-    credentials: true,
+  // Adresse réelle du client derrière le proxy de l'hébergeur.
+  expressApp.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
+  expressApp.disable('x-powered-by');
+  app.use((_request: Request, response: Response, next: () => void) => {
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('X-Frame-Options', 'DENY');
+    response.setHeader('Referrer-Policy', 'no-referrer');
+    response.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    next();
   });
+
+  app.enableCors({ origin: allowedOrigins(), credentials: true });
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({

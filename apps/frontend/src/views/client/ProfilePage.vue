@@ -2,7 +2,7 @@
   <div class="mx-auto max-w-4xl">
     <!-- Breadcrumb / Back -->
     <div class="mb-6">
-      <button @click="router.back()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-brand-600">
+      <button @click="router.back()" class="inline-flex items-center gap-2 py-1 text-sm font-bold text-slate-500 transition hover:text-brand-600">
         <ArrowLeftIcon class="h-4 w-4" />
         Retour
       </button>
@@ -26,7 +26,7 @@
 
         <!-- Identity Section -->
         <div>
-          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-6 flex items-center gap-2">
             <UserCircleIcon class="h-4 w-4" />
             Identité
           </h2>
@@ -34,7 +34,7 @@
             <div class="space-y-1.5">
               <label class="text-sm font-bold text-slate-700">Prénom</label>
               <div class="relative">
-                <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input v-model="form.firstName" type="text" placeholder="Votre prénom" 
                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-brand-500 focus:bg-white" />
               </div>
@@ -42,7 +42,7 @@
             <div class="space-y-1.5">
               <label class="text-sm font-bold text-slate-700">Nom</label>
               <div class="relative">
-                <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <UserIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input v-model="form.lastName" type="text" placeholder="Votre nom" 
                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-brand-500 focus:bg-white" />
               </div>
@@ -52,7 +52,7 @@
 
         <!-- Contact Section -->
         <div>
-          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-6 flex items-center gap-2">
             <MailIcon class="h-4 w-4" />
             Contact & Localisation
           </h2>
@@ -60,16 +60,16 @@
             <div class="space-y-1.5 md:col-span-2">
               <label class="text-sm font-bold text-slate-700">Adresse Email</label>
               <div class="relative">
-                <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input :value="auth.user?.email" type="email" disabled 
-                       class="w-full rounded-xl border border-slate-200 bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-400 cursor-not-allowed" />
+                       class="w-full rounded-xl border border-slate-200 bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-500 cursor-not-allowed" />
                 <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Vérifié</span>
               </div>
             </div>
             <div class="space-y-1.5">
               <label class="text-sm font-bold text-slate-700">Téléphone</label>
               <div class="relative">
-                <PhoneIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <PhoneIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input v-model="form.phone" type="tel" placeholder="+221 ..." 
                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-brand-500 focus:bg-white" />
               </div>
@@ -77,7 +77,7 @@
             <div class="space-y-1.5">
               <label class="text-sm font-bold text-slate-700">Pays / Ville</label>
               <div class="relative">
-                <MapPinIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <MapPinIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input v-model="form.country" type="text" placeholder="Sénégal" 
                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-brand-500 focus:bg-white" />
               </div>
@@ -87,7 +87,7 @@
 
         <div>
           <div class="mb-6 flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Adresses de livraison</h2>
+            <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">Adresses de livraison</h2>
             <button
               type="button"
               class="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 transition hover:bg-brand-100"

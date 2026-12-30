@@ -72,10 +72,16 @@ model Product {
   imageUrl    String?
   pdfUrl      String?
   specs       Json            @default("[]")
+  /// TVA de l'ERP (0 ou 18) ; null = produit saisi sur le site
+  taxRate     Int?
+  /// Renseigné par la synchronisation : la fiche appartient alors à l'ERP
+  erpSyncedAt DateTime?
   isApproved  Boolean         @default(true)
   reviews     Review[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
+
+  @@index([isApproved, family, category])
 }
 
 model ProductCategoryOption {
@@ -105,10 +111,17 @@ model Order {
   paymentMethod       String               @default("Orange Money")
   paymentStatus       String               @default("pending")
   shippingAddress     String?
+  /// Devis créé dans D-Solar ERP pour cette commande
+  erpReference        String?              @unique
+  erpNumber           String?
+  erpReserved         Boolean              @default(false)
+  erpInvoiceNumber    String?
   paymentTransactions PaymentTransaction[]
   notifications       NotificationLog[]
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
+
+  @@index([customerId, createdAt])
 }
 
 model Review {

@@ -1,0 +1,239 @@
+// Tests d'intégration : API compilée + PostgreSQL jetable + faux ERP et faux service d'email.
+// Lancement : TEST_DATABASE_URL=postgresql://…/xxx_test npm test
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const root = fileURLToPath(new URL('..', import.meta.url));
+const DB = process.env.TEST_DATABASE_URL;
+if (!DB || !/_test(\?|$)/.test(DB)) {
+  throw new Error('TEST_DATABASE_URL doit désigner une base jetable dont le nom finit par _test.');
+}
+
+const PORT = 3999;
+const BASE = `http://127.0.0.1:${PORT}/api`;
+const PANEL = '11111111-1111-4111-8111-111111111111';
+const ERP = '22222222-2222-4222-8222-222222222222';
+
+const emails = [];
+// Faux D-Solar ERP : enregistre les commandes reçues ; son comportement se règle par test.
+const erp = { received: [], refuse: null, state: {} };
+let api, fake, prisma;
+
+const call = async (method, path, body, token, headers = {}) => {
+  const res = await fetch(BASE + path, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+    body: body && JSON.stringify(body),
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = text; }
+  return { status: res.status, data, headers: res.headers };
+};
+
+let ip = 0;
+// Chaque inscription vient d'une « adresse » différente pour ne pas toucher la limite de débit.
+const nextIp = () => ({ 'X-Forwarded-For': `10.0.${Math.floor(++ip / 200)}.${ip % 200}` });
+const register = (email, extra = {}) =>
+  call('POST', '/auth/register', { firstName: 'Awa', lastName: 'Diop', email, password: 'motdepasse123', ...extra }, null, nextIp());
+const login = (email, password = 'motdepasse123') => call('POST', '/auth/login', { email, password }, null, nextIp());
+
+async function customer(email) {
+  const res = await register(email);
+  assert.equal(res.status, 201, JSON.stringify(res.data));
+  return res.data;
+}
+async function admin(email = 'boss@example.com') {
+  await register(email);
+  await prisma.user.update({ where: { email }, data: { role: 'admin' } });
+  return (await login(email)).data.accessToken;
+}
+const addProduct = (id, stock, extra = {}) =>
+  prisma.product.upsert({
+    where: { id },
+    update: { stock, ...extra },
+    create: { id, sku: `SKU-${id.slice(0, 4)}`, name: 'Panneau 300W', description: 'Panneau solaire', category: 'panel', price: 50000, wattage: 300, stock, ...extra },
+  });
+const orderFor = (token, productId = PANEL, quantity = 1) =>
+  call('POST', '/orders', { items: [{ productId, quantity }], shippingAddress: 'Passy, face au grand marché' }, token, nextIp());
+const stockOf = async (id) => (await prisma.product.findUnique({ where: { id } })).stock;
+
+before(async () => {
+  execFileSync('npx', ['prisma', 'migrate', 'reset', '--force', '--skip-seed', '--skip-generate'], {
+    cwd: root, env: { ...process.env, DATABASE_URL: DB }, stdio: 'ignore',
+  });
+  const { PrismaClient } = require('@prisma/client');
+  prisma = new PrismaClient({ datasources: { db: { url: DB } } });
+
+  fake = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    req.on('end', () => {
+      res.setHeader('Content-Type', 'application/json');
+      if (req.url === '/email') { emails.push(JSON.parse(body)); return res.end('{"messageId":"m1"}'); }
+      if (!req.url.startsWith('/erp/') || req.headers['x-site-key'] !== 'k'.repeat(32)) { res.statusCode = 401; return res.end('{}'); }
+      const [, reference, document] = req.url.replace('/erp/integrations/site/orders', '').split('/');
+      if (req.method === 'POST') {
+        if (erp.refuse) { res.statusCode = erp.refuse.status; return res.end(JSON.stringify({ message: erp.refuse.message })); }
+        erp.received.push(JSON.parse(body));
+        const ref = `ref-${erp.received.length}`;
+        erp.state[ref] = { reference: ref, number: `PF-000${erp.received.length}`, status: 'pending', reserved: false, invoiceNumber: null };
+        return res.end(JSON.stringify(erp.state[ref]));
+      }
+      if (!erp.state[reference]) { res.statusCode = 404; return res.end('{}'); }
+      if (document) { res.setHeader('Content-Type', 'application/pdf'); return res.end(`%PDF ${reference}`); }
+      res.end(JSON.stringify(erp.state[reference]));
+    });
+  });
+  await new Promise((resolve) => fake.listen(0, '127.0.0.1', resolve));
+  const fakeUrl = `http://127.0.0.1:${fake.address().port}`;
+
+  api = spawn('node', [`${root}dist/main.js`], {
+    cwd: tmpdir(), // aucun .env du projet n'est chargé
+    env: {
+      PATH: process.env.PATH, NODE_ENV: 'production', DATABASE_URL: DB, PORT: String(PORT),
+      JWT_ACCESS_SECRET: 'test-access', JWT_REFRESH_SECRET: 'test-refresh',
+      JWT_ACCESS_EXPIRES_IN: '15m', JWT_REFRESH_EXPIRES_IN: '7d',
+      FRONTEND_URL: 'https://site.test', CORS_ORIGINS: 'https://site.test', TRUST_PROXY_HOPS: '1',
+      ERP_API_URL: `${fakeUrl}/erp`, ERP_SITE_KEY: 'k'.repeat(32),
+      EMAIL_API_KEY: 'mail-test', EMAIL_API_URL: `${fakeUrl}/email`, EMAIL_FROM: 'contact@site.test',
+      ADMIN_NOTIFICATION_EMAIL: 'gerant@site.test',
+      TWILIO_ACCOUNT_SID: '', TWILIO_AUTH_TOKEN: '', TWILIO_FROM_PHONE: '',
+    },
+    stdio: process.env.API_LOG ? 'inherit' : 'ignore',
+  });
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(`${BASE}/health`)).ok) return; } catch { /* pas encore prêt */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error("L'API n'a pas démarré.");
+});
+
+after(async () => { api?.kill(); fake?.close(); await prisma?.$disconnect(); });
+
+test('avis et commandes ne divulguent ni empreintes ni coordonnées', async () => {
+  await addProduct(PANEL, 50);
+  const buyer = await customer('fuite@example.com');
+  await orderFor(buyer.accessToken);
+  await call('POST', `/reviews/product/${PANEL}`, { rating: 5, comment: 'Très bon produit merci' }, buyer.accessToken);
+  const reviews = await call('GET', `/reviews/product/${PANEL}`);
+  assert.deepEqual(Object.keys(reviews.data[0].author).sort(), ['firstName', 'id']);
+  for (const res of [await orderFor(buyer.accessToken), await call('GET', '/orders/mine', null, buyer.accessToken)]) {
+    assert.doesNotMatch(JSON.stringify(res.data), /passwordHash|refreshTokenHash/);
+  }
+});
+
+test('la commande part dans l’ERP, qui fournit le document au seul client', async () => {
+  await addProduct(PANEL, 50);
+  const buyer = await customer('erp@example.com');
+  const order = (await orderFor(buyer.accessToken, PANEL, 2)).data;
+  const sent = erp.received.at(-1);
+  assert.equal(sent.siteOrderId, order.id);
+  assert.equal(sent.customer.email, 'erp@example.com');
+  assert.deepEqual(sent.lines, [{ sku: 'SKU-1111', quantity: 2, unitPriceTtc: 50000 }]);
+  assert.equal(order.erpNumber, `PF-000${erp.received.length}`);
+  const pdf = await call('GET', `/orders/${order.id}/document`, null, buyer.accessToken);
+  assert.equal(pdf.status, 200);
+  assert.match(pdf.data, /^%PDF/);
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+  const other = await customer('curieux@example.com');
+  assert.equal((await call('GET', `/orders/${order.id}/document`, null, other.accessToken)).status, 404);
+});
+
+test('un refus de l’ERP annule la commande et rend le stock', async () => {
+  await addProduct(PANEL, 5);
+  const buyer = await customer('refus@example.com');
+  erp.refuse = { status: 409, message: 'Stock insuffisant pour « Panneau 300W ».' };
+  const refused = await orderFor(buyer.accessToken);
+  assert.equal(refused.status, 409);
+  assert.match(JSON.stringify(refused.data), /Stock insuffisant/, JSON.stringify(refused));
+  erp.refuse = { status: 500, message: 'panne' };
+  assert.equal((await orderFor(buyer.accessToken)).status, 503);
+  erp.refuse = null;
+  assert.equal(await stockOf(PANEL), 5);
+  assert.equal((await call('GET', '/orders/mine', null, buyer.accessToken)).data.data.length, 0);
+});
+
+test('le stock ne devient jamais négatif', async () => {
+  await addProduct(PANEL, 1);
+  const buyer = await customer('stock@example.com');
+  const results = await Promise.all(Array.from({ length: 8 }, () => orderFor(buyer.accessToken)));
+  assert.equal(results.filter((r) => r.status === 201).length, 1);
+  assert.equal(await stockOf(PANEL), 0);
+});
+
+test('le statut et la facture suivent l’ERP ; le stock publié tient compte des commandes en attente', async () => {
+  const token = await admin();
+  const payload = { sku: 'DS-1', name: 'Batterie 200Ah', description: '', category: 'battery', family: 'solar', price: 150000, taxRate: 0, wattage: 0, stock: 4, isApproved: true };
+  const sync = () => call('PUT', `/products/integrations/erp/${ERP}`, payload, token);
+  assert.equal((await sync()).status, 200);
+  const buyer = await customer('suivi@example.com');
+  const order = (await orderFor(buyer.accessToken, ERP)).data;
+  assert.equal(order.items[0].taxRate, 0);
+  await sync();
+  assert.equal(await stockOf(ERP), 3, 'la commande pas encore validée reste retirée du stock publié');
+  const state = Object.values(erp.state).at(-1);
+  Object.assign(state, { status: 'delivered', reserved: true, invoiceNumber: 'FAC-2026-00001' });
+  const mine = (await call('GET', '/orders/mine', null, buyer.accessToken)).data.data[0];
+  assert.equal(mine.status, 'delivered');
+  assert.equal(mine.erpInvoiceNumber, 'FAC-2026-00001');
+  await sync();
+  assert.equal(await stockOf(ERP), 4, 'l’ERP tient désormais compte de la commande');
+});
+
+test('produits, commandes, paiements, utilisateurs et mot de passe oublié ne se gèrent plus ici', async () => {
+  const token = await admin();
+  await addProduct(PANEL, 1);
+  for (const [method, path, body] of [
+    ['POST', '/products', { name: 'X' }], ['PATCH', `/products/${PANEL}`, { price: 1 }],
+    ['DELETE', `/products/${PANEL}`], ['PATCH', `/products/${PANEL}/approve`],
+    ['POST', '/products/categories', { name: 'x' }], ['GET', '/products/admin'],
+    ['GET', '/orders'], ['GET', '/orders/summary'], ['PATCH', `/orders/${PANEL}/status`, { status: 'paid' }],
+    ['GET', '/users'], ['PATCH', `/users/${PANEL}/admin`, { role: 'admin' }],
+    ['GET', '/payments/providers'], ['POST', '/payments/initiate', {}], ['GET', '/payments/transactions'],
+    ['POST', '/auth/forgot-password', { email: 'a@b.sn' }], ['POST', '/auth/reset-password', {}],
+  ]) {
+    const res = await call(method, path, body, token);
+    assert.equal(res.status, 404, `${method} ${path} répond encore ${res.status}`);
+  }
+  assert.equal(await stockOf(PANEL), 1);
+});
+
+test('limite de débit sur la connexion', async () => {
+  const same = { 'X-Forwarded-For': '10.9.9.9' };
+  const codes = [];
+  for (let i = 0; i < 15; i++) codes.push((await call('POST', '/auth/login', { email: 'x@example.com', password: 'mauvaismdp1' }, null, same)).status);
+  assert.ok(codes.includes(429), codes.join());
+});
+
+test('les notifications admin restent réservées aux admins', async () => {
+  const spy = await customer('admin@d-solarandagri.local');
+  await call('POST', '/contact', { name: 'Modou', email: 'modou@example.com', subject: 'Devis', message: 'Je voudrais un devis.' }, null, nextIp());
+  const seen = await call('GET', '/notifications/mine', null, spy.accessToken);
+  assert.equal(seen.data.length, 0, JSON.stringify(seen.data));
+  assert.ok(emails.some((m) => m.to[0].email === 'gerant@site.test'));
+});
+
+test('un même email ne crée pas deux comptes', async () => {
+  assert.equal((await register('Casse@example.com')).status, 201);
+  assert.equal((await register('casse@example.com')).status, 409);
+});
+
+test('bornes, 404, en-têtes et origines', async () => {
+  assert.equal((await call('GET', '/products?limit=1000000')).status, 400);
+  assert.equal((await call('GET', '/products/inconnu')).status, 404);
+  const res = await call('GET', '/health', null, null, { Origin: 'https://pirate.example' });
+  assert.equal(res.headers.get('access-control-allow-origin'), null);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-powered-by'), null);
+});

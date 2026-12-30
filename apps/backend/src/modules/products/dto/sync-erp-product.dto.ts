@@ -42,6 +42,10 @@ export class SyncErpProductDto {
   @IsIn(['solar', 'agricultural', 'plumbing', 'electricity'])
   family?: 'solar' | 'agricultural' | 'plumbing' | 'electricity';
 
+  @IsOptional()
+  @IsIn([0, 18], { message: "Le taux de TVA doit être 0 ou 18." })
+  taxRate?: 0 | 18;
+
   @IsNumber(
     { maxDecimalPlaces: 2 },
     { message: "Le prix TTC doit avoir au plus deux décimales." },

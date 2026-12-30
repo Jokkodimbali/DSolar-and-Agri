@@ -1,20 +1,20 @@
 <template>
-  <header class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+  <header class="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 shadow-[0_2px_8px_rgba(23,52,60,0.05)] backdrop-blur-md">
+    <div class="mx-auto flex max-w-screen-xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
 
       <!-- Logo -->
       <RouterLink to="/" class="flex items-center gap-2 shrink-0" @click="mobileOpen = false">
-        <img src="/logos/d-solar-and-agri.svg" alt="D-Solar and Agri" class="h-16 w-auto" />
+        <img src="/logos/d-solar-and-agri.svg" alt="D-Solar and Agri" class="h-12 w-auto sm:h-[3.25rem]" />
       </RouterLink>
 
       <!-- Nav desktop -->
-      <nav class="hidden items-center gap-1 md:flex">
+      <nav class="hidden items-center gap-1 xl:flex">
         <RouterLink
           v-for="link in navLinks"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-          active-class="bg-slate-100 text-slate-900"
+          class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+          active-class="bg-brand-50 text-brand-700"
         >
           <component :is="link.icon" class="h-4 w-4" />
           {{ link.label }}
@@ -91,20 +91,20 @@
         <template v-if="!auth.user">
           <RouterLink
             to="/login"
-            class="hidden rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 md:block"
+            class="hidden rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 xl:block"
           >
             Connexion
           </RouterLink>
           <RouterLink
             to="/register"
-            class="hidden rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-brand transition hover:bg-brand-700 md:block"
+            class="hidden rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-brand transition hover:bg-brand-700 xl:block"
           >
             Inscription
           </RouterLink>
         </template>
 
         <!-- User dropdown (desktop) -->
-        <div v-else class="relative hidden md:block" ref="dropdownRef">
+        <div v-else class="relative hidden xl:block" ref="dropdownRef">
           <button
             @click="dropdownOpen = !dropdownOpen"
             class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
@@ -114,7 +114,7 @@
             </div>
             <span class="max-w-[8rem] truncate">{{ auth.user.firstName ?? auth.user.email }}</span>
             <ChevronDownIcon
-              class="h-3.5 w-3.5 text-slate-400 transition-transform duration-200"
+              class="h-3.5 w-3.5 text-slate-500 transition-transform duration-200"
               :class="{ 'rotate-180': dropdownOpen }"
             />
           </button>
@@ -139,7 +139,7 @@
                   class="flex items-center gap-2.5 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                   @click="dropdownOpen = false"
                 >
-                  <component :is="item.icon" class="h-4 w-4 text-slate-400" />
+                  <component :is="item.icon" class="h-4 w-4 text-slate-500" />
                   {{ item.label }}
                 </RouterLink>
               </div>
@@ -159,7 +159,7 @@
 
         <!-- Mobile hamburger -->
         <button
-          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 md:hidden"
+          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 xl:hidden"
           @click="mobileOpen = !mobileOpen"
           :aria-label="mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
         >
@@ -171,7 +171,7 @@
 
     <!-- Mobile drawer -->
     <Transition name="mobile-nav">
-      <div v-if="mobileOpen" class="border-t border-slate-100 bg-white md:hidden">
+      <div v-if="mobileOpen" class="border-t border-slate-100 bg-white xl:hidden">
         <div class="mx-auto max-w-7xl space-y-0.5 px-4 py-3">
           <RouterLink
             v-for="link in navLinks"
@@ -229,7 +229,7 @@
                 class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                 @click="mobileOpen = false"
               >
-                <component :is="item.icon" class="h-4 w-4 text-slate-400" />
+                <component :is="item.icon" class="h-4 w-4 text-slate-500" />
                 {{ item.label }}
               </RouterLink>
               <button

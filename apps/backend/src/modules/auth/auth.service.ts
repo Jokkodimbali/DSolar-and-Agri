@@ -1,8 +1,5 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
-import * as crypto from 'crypto';
 import { PasswordHasherService } from "../../shared/services/password-hasher.service";
-import { PrismaService } from '../../prisma/prisma.service';
-import { NotificationsService } from '../notifications/notifications.service';
 import { UsersService } from "../users/users.service";
 import { TokenService } from "./token.service";
 import { LoginDto } from "./dto/login.dto";
@@ -17,11 +14,9 @@ import { UserRole } from "../../shared/enums/user-role.enum";
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly usersService: UsersService,
     private readonly tokenService: TokenService,
     private readonly passwordHasher: PasswordHasherService,
-    private readonly notificationsService: NotificationsService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -74,76 +69,6 @@ export class AuthService {
     }
 
     await this.usersService.updateRefreshTokenHash(userId, null);
-    return { success: true };
-  }
-
-  async requestPasswordReset(email: string): Promise<{ success: true }> {
-    const user = await this.usersService.findByEmail(email);
-    if (!user) {
-      return { success: true };
-    }
-
-    const token = crypto.randomBytes(24).toString('hex');
-    const expiresAt = new Date(Date.now() + 1000 * 60 * 30);
-
-    await this.prisma.passwordResetToken.create({
-      data: {
-        userId: user.id,
-        token,
-        expiresAt,
-      },
-    });
-
-    await this.notificationsService.notify({
-      type: 'auth.password_reset.customer',
-      channel: 'email',
-      recipient: user.email,
-      subject: 'Réinitialisation du mot de passe',
-      message: `Votre lien de réinitialisation est prêt. Jeton: ${token}. Utilisez-le dans l'écran de réinitialisation avant ${expiresAt.toISOString()}.`,
-      customerId: user.id,
-      metadata: { resetToken: token },
-    });
-
-    return { success: true };
-  }
-
-  async resetPassword(
-    token: string,
-    password: string,
-  ): Promise<{ success: true }> {
-    const resetToken = await this.prisma.passwordResetToken.findUnique({
-      where: { token },
-      include: { user: true },
-    });
-
-    if (!resetToken || resetToken.usedAt || resetToken.expiresAt < new Date()) {
-      throw new UnauthorizedException(
-        'Le lien de réinitialisation est invalide ou expiré.',
-      );
-    }
-
-    const passwordHash = await this.passwordHasher.hash(password);
-
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: resetToken.userId },
-        data: { passwordHash, refreshTokenHash: null },
-      }),
-      this.prisma.passwordResetToken.update({
-        where: { id: resetToken.id },
-        data: { usedAt: new Date() },
-      }),
-    ]);
-
-    await this.notificationsService.notify({
-      type: 'auth.password_reset.confirmed',
-      channel: 'email',
-      recipient: resetToken.user.email,
-      subject: 'Mot de passe mis à jour',
-      message: 'Votre mot de passe a bien été mis à jour. Vous pouvez maintenant vous reconnecter.',
-      customerId: resetToken.userId,
-    });
-
     return { success: true };
   }
 

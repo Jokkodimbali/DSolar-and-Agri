@@ -2,7 +2,7 @@
   <div class="mx-auto max-w-6xl">
     <!-- Back Button -->
     <div class="mb-6">
-      <button @click="router.back()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-brand-600">
+      <button @click="router.back()" class="inline-flex items-center gap-2 py-1 text-sm font-bold text-slate-500 transition hover:text-brand-600">
         <ArrowLeftIcon class="h-4 w-4" />
         Retour au catalogue
       </button>
@@ -37,7 +37,7 @@
               <StarIcon v-for="i in 5" :key="i" class="h-4 w-4" :class="i <= avgRating ? 'fill-current text-amber-400' : 'text-slate-200'" />
             </div>
             <span class="text-sm font-bold text-slate-700">{{ avgRating.toFixed(1) }}</span>
-            <span class="text-xs text-slate-400 font-medium">({{ reviews.length }} avis)</span>
+            <span class="text-xs text-slate-500 font-medium">({{ reviews.length }} avis)</span>
           </div>
 
           <p class="text-base leading-relaxed text-slate-500">
@@ -47,8 +47,8 @@
 
         <div class="mb-8 grid gap-4 sm:grid-cols-3">
           <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
-            <BanknoteIcon class="mx-auto h-5 w-5 text-slate-400 mb-2" />
-            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <BanknoteIcon class="mx-auto h-5 w-5 text-slate-500 mb-2" />
+            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
               {{ isKit ? 'Devis' : 'Prix' }}
             </p>
             <template v-if="!isKit">
@@ -59,15 +59,15 @@
               Prix variable selon le besoin, l'installation et le secteur
             </p>
           </div>
-          <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
-            <ZapIcon class="mx-auto h-5 w-5 text-slate-400 mb-2" />
-            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Puissance</p>
+          <div v-if="product.wattage" class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
+            <ZapIcon class="mx-auto h-5 w-5 text-slate-500 mb-2" />
+            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Puissance</p>
             <p class="mt-1 text-xl font-extrabold text-slate-900">{{ product.wattage }}</p>
             <p class="text-[10px] font-bold text-slate-500">Watts</p>
           </div>
           <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5 text-center transition hover:bg-white hover:shadow-md">
-            <ShieldCheckIcon class="mx-auto h-5 w-5 text-slate-400 mb-2" />
-            <p class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Garantie</p>
+            <ShieldCheckIcon class="mx-auto h-5 w-5 text-slate-500 mb-2" />
+            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Garantie</p>
             <p class="mt-1 text-xl font-extrabold text-slate-900">2 ans</p>
             <p class="text-[10px] font-bold text-emerald-600">Incluse</p>
           </div>
@@ -98,7 +98,10 @@
           </a>
           <button
             @click="toggleFavorite"
-            :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-400 hover:text-rose-500 hover:border-rose-200'"
+            type="button"
+            :aria-label="isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            :aria-pressed="isFav"
+            :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-500 hover:text-rose-500 hover:border-rose-200'"
             class="flex h-14 w-14 items-center justify-center rounded-2xl border-2 transition active:scale-95"
           >
             <HeartIcon class="h-6 w-6" :class="isFav ? 'fill-current text-rose-500' : ''" />
@@ -129,7 +132,10 @@
             </a>
             <button
               @click="toggleFavorite"
-              :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-400 hover:text-rose-500 hover:border-rose-200'"
+            type="button"
+            :aria-label="isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            :aria-pressed="isFav"
+              :class="isFav ? 'bg-rose-50 border-rose-200 text-rose-500' : 'border-slate-200 bg-white text-slate-500 hover:text-rose-500 hover:border-rose-200'"
               class="flex h-14 items-center justify-center rounded-2xl border-2 px-5 transition active:scale-95"
             >
               <HeartIcon class="h-6 w-6" :class="isFav ? 'fill-current text-rose-500' : ''" />
@@ -148,7 +154,7 @@
           </div>
           <div>
             <h2 class="font-display text-xl font-extrabold text-slate-900">Documentation technique</h2>
-            <p class="text-xs text-slate-400 mt-0.5">{{ product.name }} — fiche technique complète</p>
+            <p class="text-xs text-slate-500 mt-0.5">{{ product.name }} — fiche technique complète</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -231,7 +237,7 @@
       <div class="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
           <h2 class="font-display text-2xl font-extrabold text-slate-900">Avis clients</h2>
-          <p class="text-sm text-slate-400 mt-1">{{ reviews.length }} avis vérifiés</p>
+          <p class="text-sm text-slate-500 mt-1">{{ reviews.length }} avis vérifiés</p>
         </div>
         <div v-if="reviews.length" class="flex items-center gap-1.5 text-amber-400">
           <StarIcon v-for="i in 5" :key="i" class="h-5 w-5" :class="i <= Math.round(avgRating) ? 'fill-current' : 'text-slate-200'" />
@@ -255,7 +261,7 @@
                 </div>
               </div>
             </div>
-            <span class="text-[10px] text-slate-400 font-medium shrink-0">{{ formatDate(review.createdAt) }}</span>
+            <span class="text-[10px] text-slate-500 font-medium shrink-0">{{ formatDate(review.createdAt) }}</span>
           </div>
           <p class="text-sm leading-relaxed text-slate-600 italic">"{{ review.comment }}"</p>
         </div>
@@ -264,7 +270,7 @@
       <div v-else class="py-12 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 mb-10">
         <StarIcon class="h-10 w-10 text-slate-200 mx-auto mb-3" />
         <p class="font-bold text-slate-500">Aucun avis pour ce produit.</p>
-        <p class="text-xs text-slate-400 mt-1">Soyez le premier à partager votre expérience !</p>
+        <p class="text-xs text-slate-500 mt-1">Soyez le premier à partager votre expérience !</p>
       </div>
 
       <!-- Leave a Review Form (only for logged-in clients) -->
@@ -315,7 +321,7 @@
               <StarIcon v-else class="h-4 w-4" />
               {{ submittingReview ? 'Envoi...' : 'Publier mon avis' }}
             </button>
-            <p class="text-xs text-slate-400 font-medium">
+            <p class="text-xs text-slate-500 font-medium">
               Votre avis sera visible immédiatement.
             </p>
           </div>

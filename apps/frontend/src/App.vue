@@ -1,12 +1,12 @@
 <template>
-  <div class="min-h-screen text-slate-900 flex flex-col">
+  <div class="min-h-screen flex flex-col bg-sand text-ink">
     <AppNavbar />
 
     <main
       class="flex-1"
       :class="isAuthPage
         ? 'flex items-center justify-center p-4 sm:p-6'
-        : 'mx-auto w-full max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8'"
+        : 'mx-auto w-full max-w-screen-xl px-4 pb-16 pt-7 sm:px-6 lg:px-8 lg:pb-20 lg:pt-9'"
     >
       <RouterView v-slot="{ Component }">
         <Transition name="fade" mode="out-in">
@@ -43,7 +43,7 @@
             <!-- Close -->
             <button
               @click="toastStore.remove(toast.id)"
-              class="shrink-0 text-slate-400 transition hover:text-slate-700"
+              class="shrink-0 text-slate-500 transition hover:text-slate-700"
             >
               <XIcon class="h-4 w-4" />
             </button>
@@ -74,7 +74,7 @@ const route       = useRoute();
 const settingsStore = useSettingsStore();
 const toastStore  = useToastStore();
 
-const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+const AUTH_PATHS = ['/login', '/register'];
 const isAuthPage = computed(() => AUTH_PATHS.includes(route.path));
 
 const showFooter = computed(() => !['/login', '/register'].includes(route.path));

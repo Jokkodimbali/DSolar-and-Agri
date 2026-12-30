@@ -2,11 +2,11 @@
   <div class="space-y-6">
     <!-- Search -->
     <div>
-      <label class="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <label class="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
         Recherche
       </label>
       <div class="relative">
-        <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <SearchIcon class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
          <input
            :value="filters.query"
            @input="emit('update:filters', { ...filters, query: ($event.target as HTMLInputElement).value })"
@@ -18,7 +18,7 @@
 
     <!-- Category -->
     <div>
-      <label class="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <label class="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
         <LayoutGridIcon class="h-3.5 w-3.5" />
         Catégorie
       </label>
@@ -39,7 +39,7 @@
 
     <!-- Wattage -->
     <div>
-      <label class="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <label class="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
         <span class="flex items-center gap-2">
           <ZapIcon class="h-3.5 w-3.5" />
           Puissance min.
@@ -59,7 +59,7 @@
 
     <!-- Price -->
     <div>
-      <label class="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <label class="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
         <span class="flex items-center gap-2">
           <BanknoteIcon class="h-3.5 w-3.5" />
           Budget max.

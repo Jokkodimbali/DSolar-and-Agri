@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ContactService } from './contact.service';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { CreateContactDto } from './dto/create-contact.dto';
 import { JwtAuthGuard } from '../../shared/guards/jwt-auth.guard';
 import { RolesGuard } from '../../shared/guards/roles.guard';
@@ -11,6 +12,7 @@ export class ContactController {
   constructor(private readonly contactService: ContactService) {}
 
   @Post()
+  @UseGuards(ThrottlerGuard)
   create(@Body() createContactDto: CreateContactDto) {
     return this.contactService.create(createContactDto);
   }

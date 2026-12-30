@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-lg bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/60 p-8 md:p-12 border border-slate-100">
+  <div class="w-full max-w-lg rounded-2xl border border-slate-100 bg-white p-8 shadow-card md:p-12">
       <div class="mb-10 text-center">
         <div class="mx-auto h-12 w-12 bg-brand-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-brand-100">
           <KeyIcon class="h-6 w-6 text-white" />
@@ -18,7 +18,7 @@
 
       <form @submit.prevent="submit" class="space-y-6">
         <div class="space-y-1.5">
-        <label for="login-email" class="text-xs font-bold uppercase tracking-wider text-slate-400 ml-1">Email</label>
+        <label for="login-email" class="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email</label>
           <input 
             id="login-email"
             v-model="form.email" 
@@ -32,8 +32,7 @@
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between px-1">
-            <label for="login-password" class="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe</label>
-            <RouterLink to="/forgot-password" class="text-[10px] font-bold text-brand-600 hover:underline uppercase tracking-wider">Oublié ?</RouterLink>
+            <label for="login-password" class="text-xs font-bold uppercase tracking-wider text-slate-500">Mot de passe</label>
           </div>
           <div class="relative">
             <input 
@@ -48,7 +47,8 @@
             <button 
               type="button" 
               @click="showPassword = !showPassword"
-              class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-600 transition"
+              :aria-label="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-brand-600 transition"
               :title="showPassword ? 'Cacher' : 'Afficher'"
             >
               <EyeIcon v-if="!showPassword" class="h-5 w-5" />

@@ -1,32 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import HomePage from '../views/public/HomePage.vue';
-import ProductListPage from '../views/public/ProductListPage.vue';
-import PreamblePage from '../views/public/PreamblePage.vue';
-import ProductDetailPage from '../views/public/ProductDetailPage.vue';
-import RealisationsPage from '../views/public/RealisationsPage.vue';
-import LoginPage from '../views/public/LoginPage.vue';
-import ForgotPasswordPage from '../views/public/ForgotPasswordPage.vue';
-import RegisterPage from '../views/public/RegisterPage.vue';
-import ResetPasswordPage from '../views/public/ResetPasswordPage.vue';
-import ContactPage from '../views/public/ContactPage.vue';
-import LegalPrivacyPage from '../views/public/LegalPrivacyPage.vue';
-import LegalTermsPage from '../views/public/LegalTermsPage.vue';
-import LegalNoticesPage from '../views/public/LegalNoticesPage.vue';
-import NotFoundPage from '../views/public/NotFoundPage.vue';
-import UserDashboardPage from '../views/client/UserDashboardPage.vue';
-import CartPage from '../views/client/CartPage.vue';
-import OrdersHistoryPage from '../views/client/OrdersHistoryPage.vue';
-import ProfilePage from '../views/client/ProfilePage.vue';
-import AdminDashboardPage from '../views/admin/AdminDashboardPage.vue';
-import AdminOrdersPage from '../views/admin/AdminOrdersPage.vue';
-import AdminPaymentsPage from '../views/admin/AdminPaymentsPage.vue';
-import AdminUsersPage from '../views/admin/AdminUsersPage.vue';
-import AdminContactPage from '../views/admin/AdminContactPage.vue';
-import AdminRealisationsPage from '../views/admin/AdminRealisationsPage.vue';
-import AdminSettingsPage from '../views/admin/AdminSettingsPage.vue';
-import FavoritesPage from '../views/client/FavoritesPage.vue';
-import NotificationsPage from '../views/client/NotificationsPage.vue';
 import { getStorageItem, readStorageJson, STORAGE_KEYS } from '../lib/storage';
+
+const ProductListPage = () => import('../views/public/ProductListPage.vue');
+const PreamblePage = () => import('../views/public/PreamblePage.vue');
+const ProductDetailPage = () => import('../views/public/ProductDetailPage.vue');
+const RealisationsPage = () => import('../views/public/RealisationsPage.vue');
+const LoginPage = () => import('../views/public/LoginPage.vue');
+const RegisterPage = () => import('../views/public/RegisterPage.vue');
+const ContactPage = () => import('../views/public/ContactPage.vue');
+const LegalPrivacyPage = () => import('../views/public/LegalPrivacyPage.vue');
+const LegalTermsPage = () => import('../views/public/LegalTermsPage.vue');
+const LegalNoticesPage = () => import('../views/public/LegalNoticesPage.vue');
+const NotFoundPage = () => import('../views/public/NotFoundPage.vue');
+const UserDashboardPage = () => import('../views/client/UserDashboardPage.vue');
+const CartPage = () => import('../views/client/CartPage.vue');
+const OrdersHistoryPage = () => import('../views/client/OrdersHistoryPage.vue');
+const ProfilePage = () => import('../views/client/ProfilePage.vue');
+const AdminContactPage = () => import('../views/admin/AdminContactPage.vue');
+const AdminRealisationsPage = () => import('../views/admin/AdminRealisationsPage.vue');
+const AdminSettingsPage = () => import('../views/admin/AdminSettingsPage.vue');
+const FavoritesPage = () => import('../views/client/FavoritesPage.vue');
+const NotificationsPage = () => import('../views/client/NotificationsPage.vue');
 
 const routes = [
   // Public
@@ -48,9 +43,7 @@ const routes = [
 
   // Auth
   { path: '/login', component: LoginPage, meta: { guestOnly: true } },
-  { path: '/forgot-password', component: ForgotPasswordPage, meta: { guestOnly: true } },
   { path: '/register', component: RegisterPage, meta: { guestOnly: true } },
-  { path: '/reset-password', component: ResetPasswordPage, meta: { guestOnly: true } },
 
   // Client (protected)
   { path: '/dashboard', component: UserDashboardPage, meta: { requiresAuth: true } },
@@ -60,11 +53,8 @@ const routes = [
   { path: '/favorites', component: FavoritesPage, meta: { requiresAuth: true } },
   { path: '/notifications', component: NotificationsPage, meta: { requiresAuth: true } },
 
-  // Admin (protected + role)
-  { path: '/admin', component: AdminDashboardPage, meta: { requiresAuth: true, roles: ['admin'] } },
-  { path: '/admin/orders', component: AdminOrdersPage, meta: { requiresAuth: true, roles: ['admin'] } },
-  { path: '/admin/payments', component: AdminPaymentsPage, meta: { requiresAuth: true, roles: ['admin'] } },
-  { path: '/admin/users', component: AdminUsersPage, meta: { requiresAuth: true, roles: ['admin'] } },
+  // Admin (protected + role). Le reste se gère dans D-Solar ERP.
+  { path: '/admin', redirect: '/admin/realisations' },
   { path: '/admin/contact', component: AdminContactPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/realisations', component: AdminRealisationsPage, meta: { requiresAuth: true, roles: ['admin'] } },
   { path: '/admin/settings', component: AdminSettingsPage, meta: { requiresAuth: true, roles: ['admin'] } },

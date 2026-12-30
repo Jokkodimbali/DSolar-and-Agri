@@ -9,7 +9,6 @@ import { CloudinaryModule } from "./modules/cloudinary/cloudinary.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { HealthModule } from "./modules/health/health.module";
 import { OrdersModule } from "./modules/orders/orders.module";
-import { PaymentsModule } from "./modules/payments/payments.module";
 import { ProductsModule } from "./modules/products/products.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
 import { SettingsModule } from "./modules/settings/settings.module";
@@ -43,7 +42,6 @@ import { RealisationsModule } from "./modules/realisations/realisations.module";
     OrdersModule,
     NotificationsModule,
     HealthModule,
-    PaymentsModule,
     ReviewsModule,
     SettingsModule,
     ContactModule,

@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { reviewAuthorSelect } from '../../shared/security/user-selects';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
@@ -7,7 +8,7 @@ import {
 } from '../../domain/reviews/repositories/review.repository.interface';
 
 type ReviewWithRelations = Prisma.ReviewGetPayload<{
-  include: { author: true; product: true };
+  include: { author: { select: typeof reviewAuthorSelect }; product: true };
 }>;
 
 @Injectable()
@@ -17,7 +18,7 @@ export class PrismaReviewRepository implements IReviewRepository {
   async findByProductId(productId: string): Promise<ReviewWithAuthor[]> {
     return this.prisma.review.findMany({
       where: { productId },
-      include: { author: true },
+      include: { author: { select: reviewAuthorSelect } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -37,6 +38,10 @@ export class PrismaReviewRepository implements IReviewRepository {
       throw new NotFoundException('Product or author not found');
     }
 
+    if (await this.prisma.review.findFirst({ where: { productId, authorId: userId } })) {
+      throw new ConflictException('Vous avez déjà donné votre avis sur ce produit.');
+    }
+
     const review: ReviewWithRelations = await this.prisma.review.create({
       data: {
         productId,
@@ -44,7 +49,7 @@ export class PrismaReviewRepository implements IReviewRepository {
         rating,
         comment,
       },
-      include: { author: true, product: true },
+      include: { author: { select: reviewAuthorSelect }, product: true },
     });
 
     const { product: _product, ...reviewWithAuthor } = review;

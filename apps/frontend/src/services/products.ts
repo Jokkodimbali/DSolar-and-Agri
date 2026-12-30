@@ -4,7 +4,6 @@ import type {
   PaginationMeta,
   Product,
   ProductFamily,
-  ProductPayload,
   ProductQueryParams,
   ProductSpec,
 } from '../types/models';
@@ -43,18 +42,11 @@ const normalizeProduct = (raw: unknown): Product => {
     pdfUrl: typeof record.pdfUrl === 'string' ? record.pdfUrl : null,
     specs: normalizeSpecs(record.specs),
     isApproved: Boolean(record.isApproved ?? true),
+    erpSynced: Boolean(record.erpSyncedAt),
     createdAt: record.createdAt ? String(record.createdAt) : undefined,
     updatedAt: record.updatedAt ? String(record.updatedAt) : undefined,
   };
 };
-
-const normalizeProductPayload = (
-  payload: ProductPayload | Partial<ProductPayload>,
-) => ({
-  ...payload,
-  imageUrl: payload.imageUrl?.trim() || undefined,
-  pdfUrl: payload.pdfUrl?.trim() || undefined,
-});
 
 const normalizeMeta = (
   raw: unknown,
@@ -96,9 +88,6 @@ const fetchProductsFrom = async (
 export const fetchProducts = (params: ProductQueryParams = {}) =>
   fetchProductsFrom('/products', params);
 
-export const fetchAdminProducts = (params: ProductQueryParams = {}) =>
-  fetchProductsFrom('/products/admin', params);
-
 export const fetchProduct = async (id: string): Promise<Product | null> => {
   const { data } = await api.get(`/products/${id}`);
   if (!data) {
@@ -116,60 +105,3 @@ export const fetchProductCategories = async (): Promise<string[]> => {
     : [];
 };
 
-export const createProductCategory = async (name: string): Promise<string> => {
-  const { data } = await api.post('/products/categories', { name });
-  return String(data?.name ?? name).trim();
-};
-
-export const updateProductCategory = async (
-  currentName: string,
-  name: string,
-): Promise<string> => {
-  const { data } = await api.patch(
-    `/products/categories/${encodeURIComponent(currentName)}`,
-    { name },
-  );
-  return String(data?.name ?? name).trim();
-};
-
-export const deleteProductCategory = async (name: string) => {
-  const { data } = await api.delete(
-    `/products/categories/${encodeURIComponent(name)}`,
-  );
-  return { success: Boolean(data?.success) };
-};
-
-export const fetchLowStockAlerts = async (): Promise<
-  Array<{ id: string; name: string; stock: number; level: string }>
-> => {
-  const { data } = await api.get('/products/alerts/low-stock');
-  return Array.isArray(data)
-    ? data.map((item) => ({
-        id: String(item?.id ?? ''),
-        name: String(item?.name ?? ''),
-        stock: Number(item?.stock ?? 0),
-        level: String(item?.level ?? 'warning'),
-      }))
-    : [];
-};
-
-export const createProduct = async (payload: ProductPayload): Promise<Product> => {
-  const { data } = await api.post('/products', normalizeProductPayload(payload));
-  return normalizeProduct(data);
-};
-
-export const updateProduct = async (
-  id: string,
-  payload: Partial<ProductPayload>,
-): Promise<Product> => {
-  const { data } = await api.patch(
-    `/products/${id}`,
-    normalizeProductPayload(payload),
-  );
-  return normalizeProduct(data);
-};
-
-export const deleteProduct = async (id: string) => {
-  const { data } = await api.delete(`/products/${id}`);
-  return { success: Boolean(data?.success) };
-};

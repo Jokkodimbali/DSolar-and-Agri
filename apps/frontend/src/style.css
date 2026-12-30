@@ -1,5 +1,5 @@
 /* ─── Fonts ───────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,11 +7,25 @@
 
 /* ─── Base ────────────────────────────────────────────────── */
 :root {
-  --color-brand:   #e8135a;
-  --color-brand-d: #d01050;
-  --color-accent:  #3daf7c;
-  --color-ink:     #0f172a;
-  --color-sand:    #f5f4f0;
+  --color-brand:   #0d766e;
+  --color-brand-d: #075e58;
+  --color-accent:  #cf1751;
+  --color-ink:     #17343c;
+  --color-sand:    #f4f7f6;
+  --color-brand-500: 13 118 110;
+  --color-brand-600: 11 107 100;
+  --color-brand-700: 7 94 88;
+  --color-brand-900: 4 60 57;
+  --color-accent-400: 223 102 140;
+  --color-accent-500: 207 23 81;
+  --color-accent-600: 184 19 72;
+  --ink: #17343c;
+  --surface: #fff;
+  --canvas: #f4f7f6;
+  --line: #e2eae8;
+  --muted: #526a70;
+  --brand-mint: #e7f4f0;
+  --accent-soft: #fce7ed;
 }
 
 *,
@@ -26,7 +40,7 @@ html {
 }
 
 body {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
@@ -50,7 +64,23 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  color: #fff;
+  background: var(--color-brand);
 }
 
 /* ─── Reusable utilities ─────────────────────────────────── */
@@ -94,19 +124,76 @@ body {
 
 /* ─── Input base ─────────────────────────────────────────── */
 .input-base {
-  @apply w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none 
-         transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100;
+  @apply w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-ink outline-none
+         transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
 }
 
 /* ─── Button variants ────────────────────────────────────── */
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 
-         text-sm font-bold text-white transition hover:bg-brand-700 active:scale-[0.98]
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5
+         text-sm font-semibold text-white transition hover:bg-brand-700 active:scale-[0.98]
          disabled:opacity-60 disabled:cursor-not-allowed;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 
-         bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition 
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200
+         bg-white px-5 py-2.5 text-sm font-semibold text-ink transition
          hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98];
+}
+
+/* Keep the public marketplace on the same quiet, compact visual system as ERP. */
+.glass-card {
+  border-color: var(--line);
+  box-shadow: 0 2px 8px rgba(23, 52, 60, 0.06);
+}
+
+.section-label {
+  color: var(--color-accent);
+  letter-spacing: 0.11em;
+}
+
+.shadow-brand {
+  box-shadow: 0 8px 22px rgba(13, 118, 110, 0.2);
+}
+
+.shadow-soft {
+  box-shadow: 0 20px 48px rgba(23, 52, 60, 0.09);
+}
+
+.shadow-card {
+  box-shadow: 0 2px 8px rgba(23, 52, 60, 0.06);
+}
+
+.shadow-card-hover {
+  box-shadow: 0 12px 28px rgba(23, 52, 60, 0.11);
+}
+
+.rounded-4xl {
+  border-radius: 1.25rem;
+}
+
+.rounded-5xl {
+  border-radius: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Texte secondaire : slate-500 sur fond clair (contraste AA), slate-400 sur fond sombre. */
+:is(.bg-ink, .bg-slate-900) .text-slate-500 {
+  color: #94a3b8;
+}
+
+form :is(input, textarea, select):disabled {
+  cursor: not-allowed;
+  background-color: #f1f5f9;
+  color: #64748b;
 }

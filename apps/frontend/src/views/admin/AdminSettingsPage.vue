@@ -10,7 +10,7 @@
         </div>
         <h1 class="font-display text-4xl font-extrabold text-slate-900">Paramètres société</h1>
         <p class="mt-2 text-sm text-slate-500">
-          Informations officielles utilisées dans les factures, contacts, devis et virements bancaires.
+          Informations officielles affichées sur le site. Les devis et factures reprennent les informations réglées dans D-Solar ERP.
         </p>
       </div>
 
@@ -36,7 +36,7 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
           <label v-for="field in identityFields" :key="field.key" class="space-y-2" :class="field.class">
-            <span class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{{ field.label }}</span>
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">{{ field.label }}</span>
             <input
               v-model="form[field.key]"
               :type="field.type ?? 'text'"
@@ -57,7 +57,7 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
           <label v-for="field in bankFields" :key="field.key" class="space-y-2" :class="field.class">
-            <span class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{{ field.label }}</span>
+            <span class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">{{ field.label }}</span>
             <input
               v-model="form[field.key]"
               class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"

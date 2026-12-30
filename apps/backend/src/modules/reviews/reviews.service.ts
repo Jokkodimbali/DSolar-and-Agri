@@ -10,13 +10,8 @@ export class ReviewsService {
   ) {}
 
   getHighlights() {
-    return [
-      {
-        author: 'Aminata',
-        rating: 5,
-        comment: 'Livraison rapide et batterie conforme aux besoins du foyer.',
-      },
-    ];
+    // Aucun témoignage inventé : seuls les avis réels sont publiés.
+    return [];
   }
 
   findByProduct(productId: string) {

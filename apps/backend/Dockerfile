@@ -25,6 +25,8 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/prisma.config.ts ./prisma.config.ts
 
+USER node
+
 EXPOSE 3000
 
 CMD ["npm", "run", "start:prod"]

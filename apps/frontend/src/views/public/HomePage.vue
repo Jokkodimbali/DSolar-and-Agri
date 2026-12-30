@@ -39,7 +39,7 @@
             <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-900/70">
               <component :is="trust.icon" class="h-3.5 w-3.5 text-brand-400" />
             </div>
-            <span class="text-xs font-semibold text-slate-400">{{ trust.label }}</span>
+            <span class="text-xs font-semibold text-slate-500">{{ trust.label }}</span>
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@
             <SunIcon class="h-4 w-4 text-white" />
           </div>
           <div>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Certifiés</p>
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Certifiés</p>
             <p class="text-sm font-extrabold text-white">500+ produits</p>
           </div>
         </div>
@@ -190,7 +190,7 @@ onMounted(async () => {
 });
 
 const trustBadges = [
-  { label: 'Paiement sécurisé', icon: ShieldCheckIcon },
+  { label: 'Devis et facture officiels', icon: ShieldCheckIcon },
   { label: 'Livraison rapide',  icon: TruckIcon },
   { label: 'Support 6j/7',      icon: HeadphonesIcon },
 ];
@@ -251,8 +251,8 @@ const features = [
     icon: CheckCircleIcon,
   },
   {
-    title: 'Virement bancaire',
-    desc: 'Paiement par virement bancaire avec validation administrative.',
+    title: 'Devis et facture',
+    desc: 'Votre devis est disponible dès la commande, la facture dès son émission.',
     icon: LandmarkIcon,
   },
   {

@@ -111,19 +111,6 @@ export const fetchCurrentUser = async (): Promise<UserProfile> => {
   return normalizeUserProfile(data);
 };
 
-export const requestPasswordReset = async (email: string): Promise<{ success: true }> => {
-  const { data } = await api.post('/auth/forgot-password', { email });
-  return data as { success: true };
-};
-
-export const resetPassword = async (
-  token: string,
-  password: string,
-): Promise<{ success: true }> => {
-  const { data } = await api.post('/auth/reset-password', { token, password });
-  return data as { success: true };
-};
-
 export const updateCurrentUser = async (
   payload: UpdateProfilePayload,
 ): Promise<UserProfile> => {
