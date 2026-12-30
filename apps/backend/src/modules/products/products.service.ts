@@ -227,30 +227,15 @@ export class ProductsService {
     return publicProduct;
   }
 
+  /** Seules les catégories des produits publiés : le catalogue se gère dans D-Solar ERP. */
   async findCategories(): Promise<string[]> {
-    const usedCategories = await this.prisma.product.findMany({
+    const rows = await this.prisma.product.findMany({
+      where: { isApproved: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },
       select: { category: true },
     });
-
-    let savedCategories: Array<{ name: string }> = [];
-    try {
-      savedCategories = await this.prisma.productCategoryOption.findMany({
-        orderBy: { name: 'asc' },
-        select: { name: true },
-      });
-    } catch (error) {
-      console.error('[ProductsService] Unable to load saved category options', error);
-    }
-
-    return Array.from(
-      new Set(
-        [...savedCategories.map((item) => item.name), ...usedCategories.map((item) => item.category)]
-          .map((value) => value.trim())
-          .filter(Boolean),
-      ),
-    ).sort((a, b) => a.localeCompare(b, 'fr'));
+    return rows.map((row) => row.category.trim()).filter(Boolean);
   }
 
   private buildPublicProductsWhere(

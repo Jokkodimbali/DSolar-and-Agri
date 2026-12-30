@@ -139,7 +139,7 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-4 flex-wrap">
                   <div>
-                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-[10px] font-bold text-brand-600 uppercase tracking-wider">{{ product.category }}</span>
+                    <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-[10px] font-bold text-brand-600 uppercase tracking-wider">{{ categoryLabel(product.category) }}</span>
                     <h3 class="mt-1.5 text-base font-bold text-slate-900 group-hover:text-brand-600 transition truncate">{{ product.name }}</h3>
                     <p v-if="product.wattage" class="text-xs text-slate-500 mt-1">{{ product.wattage }}W</p>
                   </div>
@@ -235,6 +235,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '../../utils/categories';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import {

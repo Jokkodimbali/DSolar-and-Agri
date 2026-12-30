@@ -2,8 +2,8 @@
   <div class="mx-auto max-w-5xl">
     <!-- Header -->
     <div class="mb-10">
-      <p class="text-[10px] font-black uppercase tracking-[0.3em] text-rose-500 mb-2">Mes Favoris</p>
-      <h1 class="font-display text-4xl font-extrabold text-slate-900">
+      <p class="text-[10px] font-black uppercase tracking-[0.3em] text-rose-700 mb-2">Mes Favoris</p>
+      <h1 class="font-display text-2xl font-extrabold text-slate-900 sm:text-4xl">
         Liste de souhaits
         <span v-if="favorites.count > 0" class="ml-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-100 text-sm font-black text-rose-600">
           {{ favorites.count }}
@@ -62,7 +62,7 @@
           <!-- Content -->
           <div class="p-5">
             <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
-              {{ item.category ?? '—' }}
+              {{ categoryLabel(item.category) }}
             </span>
             <h3 class="mt-2.5 text-base font-extrabold text-slate-900 group-hover:text-brand-600 transition line-clamp-1">
               {{ item.name }}
@@ -84,7 +84,7 @@
                   : getProductWhatsAppUrl(item.name, settingsStore.company.whatsapp)"
                 target="_blank"
                 rel="noopener"
-                class="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95"
+                class="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800 active:scale-95"
               >
                 <MessageCircleIcon class="h-4 w-4" />
                 {{ isKitProduct(item) ? 'Devis WhatsApp' : 'WhatsApp' }}
@@ -105,7 +105,7 @@
       <div class="mt-10 text-center">
         <button
           @click="favorites.clear()"
-          class="text-xs font-bold text-slate-500 hover:text-rose-500 transition uppercase tracking-widest"
+          class="py-2 text-xs font-bold text-slate-500 hover:text-rose-600 transition uppercase tracking-widest"
         >
           Vider la liste de souhaits
         </button>
@@ -115,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '../../utils/categories';
 import { RouterLink } from 'vue-router';
 import { HeartIcon, ZapIcon, SunIcon, ArrowRightIcon, MessageCircleIcon } from 'lucide-vue-next';
 import { useFavoritesStore } from '../../stores/favorites';

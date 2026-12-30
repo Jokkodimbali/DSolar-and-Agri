@@ -136,6 +136,8 @@ export class NotificationsService {
 
   async notifyOrderCreated(params: {
     orderId: string;
+    /** Numéro du devis D-Solar ERP, celui que le client voit. */
+    reference: string;
     customerId: string;
     customerEmail: string;
     customerPhone?: string | null;
@@ -150,7 +152,7 @@ export class NotificationsService {
         channel: 'email',
         recipient: params.customerEmail,
         subject: 'Commande enregistrée',
-        message: `Bonjour ${params.customerName}, votre commande ${params.orderId} a été enregistrée pour ${params.amount} FCFA. Nous vous contacterons pour la confirmer.`,
+        message: `Bonjour ${params.customerName}, votre commande ${params.reference} a été enregistrée pour ${params.amount} FCFA. Nous vous contacterons pour la confirmer.`,
         orderId: params.orderId,
         customerId: params.customerId,
       }),
@@ -159,7 +161,7 @@ export class NotificationsService {
         channel: 'email',
         recipient: adminRecipient(),
         subject: 'Nouvelle commande reçue',
-        message: `Une nouvelle commande ${params.orderId} vient d'être passée sur le site pour ${params.amount} FCFA. Validez le devis dans D-Solar ERP.`,
+        message: `Une nouvelle commande ${params.reference} vient d'être passée sur le site pour ${params.amount} FCFA. Validez le devis dans D-Solar ERP.`,
         orderId: params.orderId,
         customerId: params.customerId,
       }),
@@ -273,13 +275,12 @@ export class NotificationsService {
   }
 
   private buildOrderCreatedSms(params: {
-    orderId: string;
+    reference: string;
     customerName: string;
     amount: number;
     items?: OrderItemSummary[];
     shippingAddress?: string | null;
   }): string {
-    const orderReference = params.orderId.slice(0, 8).toUpperCase();
     const firstItem = params.items?.[0];
     const itemLabel = firstItem
       ? `${this.shorten(firstItem.name, 18)} x${firstItem.quantity}`
@@ -288,7 +289,7 @@ export class NotificationsService {
       ? this.shorten(params.shippingAddress.split(',')[0], 14)
       : 'a confirmer';
 
-    return `D-Solar and Agri : commande #${orderReference} reçue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Livraison ${shippingLabel}. Merci.`;
+    return `D-Solar and Agri : commande ${params.reference} reçue. ${itemLabel}. Total ${this.formatAmount(params.amount)} FCFA. Livraison ${shippingLabel}. Merci.`;
   }
 
   private formatAmount(amount: number): string {

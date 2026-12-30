@@ -80,7 +80,7 @@
             <span
               v-if="notificationCount > 0"
               key="notification-badge"
-              class="absolute -right-0.5 -top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-black text-white ring-2 ring-white"
+              class="absolute -right-0.5 -top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-black text-ink ring-2 ring-white"
             >
               {{ notificationCount > 99 ? '99+' : notificationCount }}
             </span>

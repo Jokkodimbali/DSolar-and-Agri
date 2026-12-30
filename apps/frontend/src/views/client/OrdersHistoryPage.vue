@@ -6,7 +6,7 @@
         <ArrowLeftIcon class="h-4 w-4" />
         Retour
       </button>
-      <RouterLink to="/products" class="text-xs font-bold text-brand-600 hover:underline">Continuer mes achats</RouterLink>
+      <RouterLink to="/products" class="py-1.5 text-xs font-bold text-brand-600 hover:underline">Continuer mes achats</RouterLink>
     </div>
 
     <div class="rounded-3xl border border-slate-200 bg-white p-4 sm:p-8">
@@ -24,16 +24,16 @@
 
       <template v-else-if="orders.length">
         <div class="space-y-6">
-          <div v-for="order in orders" :key="order.id" class="group relative overflow-hidden rounded-2xl border border-slate-100 bg-slate-50 p-6 transition hover:bg-white hover:shadow-lg">
+          <div v-for="order in orders" :key="order.id" class="group relative overflow-hidden rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:bg-white hover:shadow-lg sm:p-6">
             <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex items-start gap-4">
                 <div class="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm border border-slate-100">
                   <BoxIcon class="h-5 w-5 text-slate-500" />
                 </div>
                 <div>
-                  <div class="flex items-center gap-2 mb-1">
-                    <p class="font-bold text-slate-900">Commande #{{ order.id.slice(0, 8) }}</p>
-                    <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider" :class="statusClass(order.status)">
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                    <p class="font-bold text-slate-900">Commande {{ orderLabel(order) }}</p>
+                    <span class="whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider" :class="statusClass(order.status)">
                       {{ translateStatus(order.status) }}
                     </span>
                   </div>
@@ -47,7 +47,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-col items-end gap-3 self-end sm:self-center">
+              <div class="flex shrink-0 flex-col items-end gap-3 self-end whitespace-nowrap sm:self-center">
                 <div class="text-right">
                   <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Montant total</p>
                   <p class="text-xl font-extrabold text-slate-900">{{ formatPrice(order.totalAmount) }} <span class="text-xs font-semibold text-slate-500">FCFA</span></p>
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderLabel } from '../../utils/orders';
 import { onMounted, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { 

@@ -19,12 +19,12 @@
 
     <!-- ── Global Toast Stack ───────────────────────────────── -->
     <Teleport to="body">
-      <div class="fixed bottom-6 right-6 z-[100] flex flex-col-reverse gap-3 pointer-events-none">
+      <div class="fixed inset-x-4 bottom-4 z-[100] flex flex-col-reverse gap-3 pointer-events-none sm:inset-x-auto sm:bottom-6 sm:right-6">
         <TransitionGroup name="toast">
           <div
             v-for="toast in toastStore.toasts"
             :key="toast.id"
-            class="pointer-events-auto flex items-start gap-3.5 rounded-2xl border px-4 py-4 shadow-2xl min-w-[300px] max-w-[400px]"
+            class="pointer-events-auto flex items-start gap-3.5 rounded-2xl border px-4 py-4 shadow-2xl sm:min-w-[300px] sm:max-w-[400px]"
             :class="toastStyle(toast.type).wrapper"
           >
             <!-- Icon -->
@@ -43,7 +43,7 @@
             <!-- Close -->
             <button
               @click="toastStore.remove(toast.id)"
-              class="shrink-0 text-slate-500 transition hover:text-slate-700"
+              aria-label="Fermer" class="shrink-0 text-slate-500 transition hover:text-slate-700"
             >
               <XIcon class="h-4 w-4" />
             </button>

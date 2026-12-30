@@ -11,7 +11,7 @@
     <!-- Product Detail -->
     <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
       <!-- Image -->
-      <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="self-start overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <img
           :src="product.image || 'https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600'"
           :alt="product.name"
@@ -25,7 +25,7 @@
           <div class="flex items-center gap-3 flex-wrap">
             <span class="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 uppercase tracking-wider">
               <component :is="categoryIcon" class="h-3.5 w-3.5" />
-              {{ product.category }}
+              {{ categoryLabel(product.category) }}
             </span>
           </div>
 
@@ -69,7 +69,7 @@
             <ShieldCheckIcon class="mx-auto h-5 w-5 text-slate-500 mb-2" />
             <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Garantie</p>
             <p class="mt-1 text-xl font-extrabold text-slate-900">2 ans</p>
-            <p class="text-[10px] font-bold text-emerald-600">Incluse</p>
+            <p class="text-[10px] font-bold text-emerald-700">Incluse</p>
           </div>
         </div>
 
@@ -91,7 +91,7 @@
             :href="productWhatsAppUrl"
             target="_blank"
             rel="noopener"
-            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-4 text-sm font-bold text-white transition hover:bg-emerald-700 shadow-lg shadow-emerald-100 active:scale-95"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-4 text-sm sm:px-6 font-bold text-white transition hover:bg-emerald-800 shadow-lg shadow-emerald-100 active:scale-95"
           >
             <MessageCircleIcon class="h-5 w-5" />
             Contacter sur WhatsApp
@@ -116,7 +116,7 @@
               :href="whatsAppQuoteUrl"
               target="_blank"
               rel="noopener"
-              class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-emerald-100 transition hover:bg-emerald-700 active:scale-95"
+              class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-4 py-4 text-sm sm:px-6 font-bold text-white shadow-lg shadow-emerald-100 transition hover:bg-emerald-800 active:scale-95"
             >
               <MessageCircleIcon class="h-5 w-5" />
               Demander un devis WhatsApp
@@ -146,7 +146,7 @@
     </div>
 
     <!-- PDF Documentation Section -->
-    <section class="mt-10 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+    <section v-if="documentationUrl" class="mt-10 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
       <div class="mb-5 flex items-center justify-between flex-wrap gap-4">
         <div class="flex items-center gap-3">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
@@ -339,6 +339,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '../../utils/categories';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import {
@@ -407,7 +408,7 @@ const mailQuoteUrl = computed(() =>
   getKitQuoteMailUrl(product.value.name, settingsStore.company.email),
 );
 const FALLBACK_PDF_URL = '/KIT%20SOLAIRE%20DE%20%2010%20KW.pdf';
-const documentationUrl = computed(() => product.value.pdfUrl || FALLBACK_PDF_URL);
+const documentationUrl = computed(() => product.value.pdfUrl || (isKit.value ? FALLBACK_PDF_URL : ''));
 const pdfPreviewFailed = ref(false);
 const avgRating = computed(() => {
   if (!reviews.value.length) return 0;

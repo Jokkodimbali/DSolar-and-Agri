@@ -25,7 +25,7 @@
       </button>
     </header>
 
-    <form class="grid gap-6 lg:grid-cols-2" @submit.prevent="saveSettings">
+    <form class="grid gap-6" @submit.prevent="saveSettings">
       <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="mb-6 flex items-center gap-3">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50">
@@ -46,33 +46,13 @@
           </label>
         </div>
       </section>
-
-      <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="mb-6 flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50">
-            <LandmarkIcon class="h-5 w-5 text-emerald-600" />
-          </div>
-          <h2 class="text-xl font-bold text-slate-900">Coordonnées bancaires</h2>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label v-for="field in bankFields" :key="field.key" class="space-y-2" :class="field.class">
-            <span class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">{{ field.label }}</span>
-            <input
-              v-model="form[field.key]"
-              class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
-              :placeholder="field.label"
-            />
-          </label>
-        </div>
-      </section>
     </form>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { Building2Icon, LandmarkIcon, SaveIcon, SettingsIcon } from 'lucide-vue-next';
+import { Building2Icon, SaveIcon, SettingsIcon } from 'lucide-vue-next';
 import AdminNav from '../../components/AdminNav.vue';
 import { useSettingsStore } from '../../stores/settings';
 import { useToastStore } from '../../stores/toast';
@@ -122,18 +102,6 @@ const identityFields: Array<{ key: EditableField; label: string; type?: string; 
   { key: 'locationLabel', label: 'Libellé carte', class: 'sm:col-span-2' },
   { key: 'latitude', label: 'Latitude', type: 'number' },
   { key: 'longitude', label: 'Longitude', type: 'number' },
-];
-
-const bankFields: Array<{ key: EditableField; label: string; class?: string }> = [
-  { key: 'bankName', label: 'Banque' },
-  { key: 'bankCode', label: 'Code banque' },
-  { key: 'branchCode', label: 'Code guichet' },
-  { key: 'accountNumber', label: 'N° de compte' },
-  { key: 'ribKey', label: 'Clé RIB' },
-  { key: 'bic', label: 'BIC' },
-  { key: 'swift', label: 'SWIFT' },
-  { key: 'iban', label: 'IBAN', class: 'sm:col-span-2' },
-  { key: 'bankAccount', label: 'Libellé compte', class: 'sm:col-span-2' },
 ];
 
 const syncForm = (company: CompanySettings) => {

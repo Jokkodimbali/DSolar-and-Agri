@@ -45,8 +45,8 @@
     <div class="mx-auto max-w-5xl px-4 sm:px-6">
       
       <!-- Introduction Card -->
-      <div class="mb-16 rounded-3xl border border-slate-200 bg-white p-8 shadow-card sm:p-10">
-        <div class="flex flex-col items-start gap-8 lg:flex-row lg:items-center">
+      <div class="mb-16 rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-10">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-center">
           <div class="flex-1 space-y-6">
             <h2 class="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
               Un parcours d'excellence au service de la transition énergétique
@@ -58,11 +58,11 @@
           </div>
           <div class="hidden h-40 w-1 bg-brand-100 lg:block"></div>
           <div class="flex-1">
-             <div class="flex items-center gap-4 rounded-2xl bg-brand-50 p-6">
-               <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500 text-white">
+             <div class="flex items-center gap-4 rounded-2xl bg-brand-50 p-4 sm:p-6">
+               <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
                  <GraduationCapIcon class="h-6 w-6" />
                </div>
-               <div>
+               <div class="min-w-0">
                  <h3 class="font-bold text-slate-900">Formation & Profil</h3>
                  <p class="text-sm text-slate-600">Ingénieur diplômé de l'École Polytechnique de Thiès</p>
                </div>

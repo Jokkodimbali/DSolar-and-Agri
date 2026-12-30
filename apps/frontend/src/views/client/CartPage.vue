@@ -7,7 +7,7 @@
       </div>
       <h1 class="font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">Commande enregistrée</h1>
       <p class="mt-3 text-sm font-medium text-slate-600">
-        {{ lastOrder.erpNumber ? `Devis ${lastOrder.erpNumber}` : `Commande #${lastOrder.id.slice(0, 8)}` }} ·
+        {{ lastOrder.erpNumber ? 'Devis' : 'Commande' }} {{ orderLabel(lastOrder) }} ·
         {{ formatPrice(lastOrder.totalAmount) }} FCFA
       </p>
       <p class="mt-2 text-sm text-slate-500">Notre équipe vous contacte pour confirmer la livraison.</p>
@@ -15,7 +15,7 @@
         <button v-if="lastOrder.erpNumber" type="button" :disabled="downloading" @click="download" class="rounded-2xl bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-50">
           {{ downloading ? 'Préparation…' : 'Télécharger le devis' }}
         </button>
-        <RouterLink to="/orders" class="rounded-2xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Suivre mes commandes</RouterLink>
+        <RouterLink to="/orders" class="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 sm:px-6 transition hover:bg-slate-50">Suivre mes commandes</RouterLink>
       </div>
     </section>
 
@@ -76,9 +76,9 @@
                   </div>
                 </div>
               </div>
-              <div class="mt-4 sm:mt-0 flex flex-col items-end gap-3">
+              <div class="mt-4 flex shrink-0 flex-col items-end gap-3 whitespace-nowrap sm:mt-0">
                 <span class="font-black text-slate-900 text-xl tabular-nums">{{ formatPrice(product.price * product.quantity) }} FCFA</span>
-                <button class="flex items-center gap-1.5 text-[10px] font-bold text-rose-500 hover:text-rose-600 transition uppercase tracking-widest" @click="cart.remove(product.id)">
+                <button class="flex items-center gap-1.5 py-1.5 text-[10px] font-bold text-rose-600 hover:text-rose-700 transition uppercase tracking-widest" @click="cart.remove(product.id)">
                   <Trash2Icon class="h-4 w-4" />
                   Supprimer
                 </button>
@@ -109,29 +109,29 @@
             
             <div class="space-y-4 border-b border-slate-800 pb-6 mb-6 relative z-10">
                <div class="flex justify-between text-sm">
-                  <span class="text-slate-500 font-medium">Sous-total</span>
+                  <span class="text-slate-300 font-medium">Sous-total</span>
                   <span class="font-bold tabular-nums">{{ formatPrice(cart.total) }} FCFA</span>
                </div>
                <div class="flex justify-between text-sm">
-                  <span class="text-slate-500 font-medium">Livraison Express</span>
+                  <span class="text-slate-300 font-medium">Livraison Express</span>
                   <span class="text-emerald-400 font-bold uppercase text-[10px] tracking-widest">Offerte</span>
                </div>
                <div class="flex justify-between items-end pt-2">
-                  <p class="text-xs text-slate-500 font-bold uppercase tracking-widest">Total</p>
-                  <p class="text-3xl font-black text-white tabular-nums">{{ formatPrice(cart.total) }} <span class="text-[10px] font-medium text-slate-500">XOF</span></p>
+                  <p class="text-xs text-slate-300 font-bold uppercase tracking-widest">Total</p>
+                  <p class="text-3xl font-black text-white tabular-nums">{{ formatPrice(cart.total) }} <span class="text-[10px] font-medium text-slate-300">FCFA</span></p>
                </div>
             </div>
 
             <!-- Shipping Address -->
             <div class="mb-6 relative z-10">
-              <p class="text-[10px] uppercase font-black text-slate-500 tracking-[0.2em] mb-3">Adresse de livraison</p>
+              <p class="text-[10px] uppercase font-black text-slate-300 tracking-[0.2em] mb-3">Adresse de livraison</p>
               <div class="relative">
-                <MapPinIcon class="absolute left-3 top-3.5 h-4 w-4 text-slate-500" />
+                <MapPinIcon class="absolute left-3 top-3.5 h-4 w-4 text-slate-300" />
                 <textarea
                   v-model="shippingAddress"
                   placeholder="Ex: Rue 10, Point E, Dakar..."
                   rows="2"
-                  class="w-full rounded-xl border border-slate-700 bg-slate-800/50 pl-10 pr-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition resize-none placeholder:text-slate-600"
+                  class="w-full rounded-xl border border-slate-700 bg-slate-800/50 pl-10 pr-4 py-3 text-sm text-white outline-none focus:border-brand-500 transition resize-none placeholder:text-slate-400"
                 ></textarea>
               </div>
             </div>
@@ -153,7 +153,7 @@
               <Loader2Icon v-if="processing" class="h-5 w-5 animate-spin" />
               {{ processing ? 'Envoi de la commande…' : 'Valider la commande' }}
             </button>
-            <p class="mt-4 px-4 text-center text-[11px] leading-relaxed text-slate-400">
+            <p class="mt-4 px-4 text-center text-[11px] leading-relaxed text-slate-300">
               Aucun paiement en ligne : le règlement se fait avec notre équipe. En confirmant, vous acceptez nos conditions générales de vente et de protection des données.
             </p>
           </div>
@@ -175,6 +175,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderLabel } from '../../utils/orders';
 import { ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import {

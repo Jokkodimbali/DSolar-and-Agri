@@ -1,13 +1,13 @@
 <template>
   <main>
     <!-- Hero Section -->
-    <section class="bg-slate-900 px-4 py-20 text-white sm:px-6 lg:px-8">
+    <section class="rounded-3xl bg-ink px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
       <div class="mx-auto max-w-4xl text-center">
         <div class="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600">
           <MessageSquareIcon class="h-7 w-7 text-white" />
         </div>
         <h1 class="font-display text-4xl font-extrabold sm:text-5xl">Contactez-nous</h1>
-        <p class="mt-4 text-lg text-slate-500">
+        <p class="mt-4 text-base text-slate-300 sm:text-lg">
           Notre équipe est disponible du lundi au vendredi, de 8h à 18h (WAT). Réponse garantie sous 24h.
         </p>
       </div>
@@ -20,14 +20,14 @@
         <div
           v-for="info in contactInfos"
           :key="info.label"
-          class="flex min-h-[5.25rem] items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4"
+          class="flex min-h-[5.25rem] min-w-0 items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4"
         >
           <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
             <component :is="info.icon" class="h-5 w-5 text-brand-600" />
           </div>
           <div class="min-w-0">
             <p class="text-sm font-bold text-slate-900">{{ info.label }}</p>
-            <p class="mt-0.5 break-words text-sm leading-snug text-slate-500">{{ info.value }}</p>
+            <p class="mt-0.5 text-sm leading-snug text-slate-500 [overflow-wrap:anywhere]">{{ info.value }}</p>
           </div>
         </div>
       </div>
@@ -161,7 +161,7 @@
             <div class="mt-3 space-y-2">
               <div v-for="day in hours" :key="day.day" class="flex items-center justify-between text-sm">
                 <span class="text-slate-600">{{ day.day }}</span>
-                <span class="font-semibold" :class="day.open ? 'text-emerald-600' : 'text-slate-500'">
+                <span class="font-semibold" :class="day.open ? 'text-emerald-700' : 'text-slate-500'">
                   {{ day.hours }}
                 </span>
               </div>
@@ -184,7 +184,7 @@
                 <span class="text-xs font-bold text-slate-800">{{ company.locationLabel }}</span>
               </div>
             </div>
-            <div class="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-slate-100 px-5 py-3">
               <p class="text-xs text-slate-500">
                 Coordonnées GPS : {{ company.coordinates.lat }}, {{ company.coordinates.lng }}
               </p>
@@ -192,7 +192,7 @@
                 :href="googleMapsUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"
+                class="flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-semibold text-brand-600 hover:underline"
               >
                 <ExternalLinkIcon class="h-3.5 w-3.5" />
                 Ouvrir dans Maps
@@ -269,7 +269,6 @@ import {
   InstagramIcon,
   ShieldCheckIcon,
   BanknoteIcon,
-  LandmarkIcon,
 } from 'lucide-vue-next';
 import { extractApiErrorMessage } from '../../utils/api';
 import {
@@ -365,11 +364,6 @@ const contactInfos = computed(() => [
   { icon: ShieldCheckIcon, label: 'N.I.N.E.A', value: company.value.ninea },
   { icon: ShieldCheckIcon, label: 'RC', value: company.value.rc },
   { icon: BanknoteIcon, label: 'Capital', value: company.value.capital },
-  { icon: LandmarkIcon, label: 'Identité du client', value: company.value.legalName },
-  { icon: LandmarkIcon, label: 'Banque', value: company.value.bankName },
-  { icon: LandmarkIcon, label: 'Compte', value: `${company.value.accountNumber} · Clé RIB ${company.value.ribKey}` },
-  { icon: LandmarkIcon, label: 'IBAN', value: company.value.iban },
-  { icon: LandmarkIcon, label: 'BIC / SWIFT', value: `${company.value.bic} / ${company.value.swift}` },
   { icon: MapPinIcon, label: 'Adresse', value: `${company.value.addressLine1}, ${company.value.addressLine2}` },
 ]);
 

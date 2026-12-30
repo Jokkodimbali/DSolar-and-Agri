@@ -16,12 +16,12 @@
         <span class="flex items-center gap-1.5 rounded-lg border border-white/50 bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest shadow-sm"
               :class="categoryColor">
           <component :is="categoryIcon" class="h-3 w-3" />
-          {{ categoryLabel }}
+          {{ categoryLabel(product.category) }}
         </span>
       </div>
       <!-- Wattage badge -->
       <div v-if="product.wattage" class="absolute right-3 top-3">
-        <span class="flex items-center gap-1 rounded-lg bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold text-white">
+        <span class="flex items-center gap-1 rounded-lg bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold text-ink">
           <ZapIcon class="h-2.5 w-2.5" />
           {{ product.wattage }}W
         </span>
@@ -61,7 +61,7 @@
           target="_blank"
           rel="noopener"
           title="Contacter par WhatsApp"
-          class="flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-emerald-700 active:scale-95"
+          class="flex h-10 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-emerald-800 active:scale-95"
         >
           <MessageCircleIcon class="h-4 w-4" />
           <span class="text-[11px] font-extrabold">WhatsApp</span>
@@ -72,7 +72,7 @@
             target="_blank"
             rel="noopener"
             title="Demander un devis par WhatsApp"
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+            class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 active:scale-95"
           >
             <MessageCircleIcon class="h-4 w-4" />
           </a>
@@ -92,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '../utils/categories';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
@@ -138,15 +139,6 @@ const categoryIcon = computed(() => {
   if (cat === 'battery') return BatteryIcon;
   if (cat === 'inverter') return MonitorIcon;
   return BoxIcon;
-});
-
-const categoryLabel = computed(() => {
-  const cat = props.product.category?.toLowerCase();
-  if (cat === 'panel')   return 'Panneau';
-  if (cat === 'battery') return 'Batterie';
-  if (cat === 'inverter') return 'Onduleur';
-  if (cat === 'kit')     return 'Kit';
-  return props.product.category ?? '—';
 });
 
 const categoryColor = computed(() => {

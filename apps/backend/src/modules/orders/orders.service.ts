@@ -86,6 +86,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const saved = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include });
     await this.notifications.notifyOrderCreated({
       orderId: saved.id,
+      reference: saved.erpNumber ?? `#${saved.id.slice(0, 8).toUpperCase()}`,
       customerId: customer.id,
       customerEmail: customer.email,
       customerPhone: customer.phone,

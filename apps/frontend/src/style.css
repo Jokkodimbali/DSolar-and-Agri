@@ -74,6 +74,12 @@ textarea {
   font: inherit;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: theme('colors.slate.500');
+  opacity: 1;
+}
+
 button:disabled {
   cursor: not-allowed;
 }
@@ -150,6 +156,11 @@ button:disabled {
 .section-label {
   color: var(--color-accent);
   letter-spacing: 0.11em;
+}
+
+.bg-ink .section-label,
+footer .section-label {
+  color: theme('colors.accent.300');
 }
 
 .shadow-brand {

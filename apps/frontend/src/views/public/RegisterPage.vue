@@ -96,28 +96,28 @@
 
             <p class="text-center text-sm text-slate-500">
               Déjà un compte ? 
-              <RouterLink to="/login" class="font-bold text-brand-600 hover:underline">Connectez-vous</RouterLink>
+              <RouterLink to="/login" class="whitespace-nowrap font-bold text-brand-600 hover:underline">Connectez-vous</RouterLink>
             </p>
           </form>
         </div>
 
         <!-- Info section -->
-        <div class="hidden md:flex flex-col justify-between bg-slate-900 p-8 text-white">
+        <div class="hidden md:flex flex-col justify-between bg-ink p-8 text-white">
           <div>
             <div class="h-10 w-10 bg-brand-500 rounded-xl flex items-center justify-center mb-6">
               <ShieldCheckIcon class="h-6 w-6 text-white" />
             </div>
             <h3 class="text-lg font-bold mb-4">Avantages Client</h3>
             <ul class="space-y-4">
-              <li class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
+              <li class="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
                 Accès aux meilleurs installateurs certifiés
               </li>
-              <li class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
+              <li class="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
                 Suivi de vos commandes et factures en ligne
               </li>
-              <li class="flex items-start gap-3 text-xs text-slate-500 leading-relaxed">
+              <li class="flex items-start gap-3 text-xs text-slate-300 leading-relaxed">
                 <CheckCircle2Icon class="h-4 w-4 text-emerald-500 shrink-0" />
                 Garantie constructeur sur tout le matériel
               </li>
@@ -125,9 +125,9 @@
           </div>
 
           <div class="mt-8 border-t border-slate-800 pt-8">
-            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Sécurité</p>
-            <p class="text-[10px] text-slate-500 leading-relaxed italic">
-              Vos données sont protégées par un chiffrement de bout en bout.
+            <p class="text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-2">Sécurité</p>
+            <p class="text-[10px] text-slate-300 leading-relaxed italic">
+              La connexion au site est chiffrée (HTTPS).
             </p>
           </div>
         </div>

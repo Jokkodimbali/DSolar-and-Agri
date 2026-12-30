@@ -53,7 +53,7 @@
           />
           <div class="p-5">
             <div class="mb-3 flex items-start justify-between gap-3">
-              <div>
+              <div class="min-w-0 break-words">
                 <h2 class="font-display text-lg font-extrabold text-slate-900">{{ realisation.title }}</h2>
                 <span
                   class="mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider"
@@ -62,7 +62,7 @@
                   {{ realisation.isPublished ? 'Publiée' : 'Brouillon' }}
                 </span>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   @click="openEditModal(realisation)"
@@ -126,12 +126,12 @@
 
     <Transition name="fade">
       <div v-if="showModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-        <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-8 shadow-2xl">
-          <div class="mb-8 flex items-center justify-between">
+        <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-8">
+          <div class="mb-6 flex items-center justify-between">
             <h2 class="text-2xl font-bold text-slate-900">
               {{ isEditing ? 'Modifier la réalisation' : 'Nouvelle réalisation' }}
             </h2>
-            <button type="button" @click="showModal = false" class="text-slate-500 hover:text-slate-600">
+            <button type="button" @click="showModal = false" aria-label="Fermer" class="p-1 text-slate-500 hover:text-slate-600">
               <XIcon class="h-6 w-6" />
             </button>
           </div>
@@ -167,6 +167,7 @@
                   <button
                     type="button"
                     @click="clearVideo"
+                    aria-label="Retirer la vidéo"
                     class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
                   >
                     <XIcon class="h-4 w-4" />
@@ -206,7 +207,7 @@
               <span class="text-sm font-bold text-slate-700">Publier sur le site</span>
             </label>
 
-            <div class="flex justify-end gap-3 pt-2">
+            <div class="flex flex-wrap justify-end gap-3 pt-2">
               <button type="button" @click="showModal = false" class="rounded-xl px-6 py-3 font-bold text-slate-500 transition hover:bg-slate-50">
                 Annuler
               </button>

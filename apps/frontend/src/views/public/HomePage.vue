@@ -88,7 +88,7 @@
             <component :is="cat.icon" class="h-5 w-5" :class="cat.color" />
           </div>
           <div>
-            <h3 class="font-display text-base font-extrabold text-slate-900">{{ cat.name }}</h3>
+            <h3 class="font-display text-base font-extrabold text-slate-900">{{ categoryLabel(cat.name, true) }}</h3>
             <p class="mt-1 text-xs leading-relaxed text-slate-500">{{ cat.desc }}</p>
           </div>
         </RouterLink>
@@ -147,6 +147,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '../../utils/categories';
 import { RouterLink } from 'vue-router';
 import {
   ZapIcon,
@@ -207,7 +208,7 @@ const categoryCards = computed(() =>
         color: 'text-emerald-600',
       };
     }
-    if (normalized.includes('onduleur')) {
+    if (normalized.includes('onduleur') || normalized.includes('inverter')) {
       return {
         name,
         desc: 'Onduleurs adaptés à votre installation solaire.',

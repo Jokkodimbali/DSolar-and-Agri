@@ -61,7 +61,7 @@
           <button 
             type="submit"
             :disabled="loading"
-            class="group relative w-full overflow-hidden rounded-2xl bg-slate-900 py-4 text-sm font-bold text-white transition hover:bg-slate-800 shadow-lg shadow-slate-100 active:scale-[0.98]"
+            class="group relative w-full overflow-hidden rounded-2xl bg-brand-600 py-4 text-sm font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-slate-100 active:scale-[0.98]"
           >
             <span v-if="!loading" class="flex items-center justify-center gap-2">
               Se connecter
@@ -76,7 +76,7 @@
 
         <p class="text-center text-sm text-slate-500 pt-2">
           Pas encore de compte ? 
-          <RouterLink to="/register" class="font-bold text-brand-600 hover:underline">Inscrivez-vous</RouterLink>
+          <RouterLink to="/register" class="whitespace-nowrap font-bold text-brand-600 hover:underline">Inscrivez-vous</RouterLink>
         </p>
       </form>
   </div>

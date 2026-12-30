@@ -87,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import { categoryLabel } from '../utils/categories';
 import { computed } from 'vue';
 import { SearchIcon, LayoutGridIcon, ZapIcon, BanknoteIcon } from 'lucide-vue-next';
 import { formatCurrency as formatPrice } from '../utils/format';
@@ -106,19 +107,10 @@ const emit = defineEmits<{
   (e: 'reset'): void;
 }>();
 
-const formatCategoryLabel = (value: string) => {
-  const normalized = value.trim().toLowerCase();
-  if (normalized === 'panel') return 'Panneaux';
-  if (normalized === 'battery') return 'Batteries';
-  if (normalized === 'inverter') return 'Onduleurs';
-  if (normalized === 'kit') return 'Kits';
-  return value;
-};
-
 const categoryOptions = computed(() => [
   { label: 'Toutes', value: 'all' },
   ...((props.categories ?? []).map((value) => ({
-    label: formatCategoryLabel(value),
+    label: categoryLabel(value, true),
     value,
   }))),
 ]);

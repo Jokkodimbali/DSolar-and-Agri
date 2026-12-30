@@ -27,21 +27,21 @@
           </div>
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ stat.label }}</p>
         </div>
-        <p class="text-3xl font-extrabold text-slate-900">{{ stat.value }}</p>
+        <p class="whitespace-nowrap text-2xl font-extrabold text-slate-900 lg:text-3xl">{{ stat.value }}</p>
         <p class="mt-1.5 text-xs font-medium text-slate-500">{{ stat.description }}</p>
       </div>
     </div>
 
     <!-- Recent Orders -->
     <section class="rounded-3xl border border-slate-200 bg-white shadow-card">
-      <div class="flex items-center justify-between border-b border-slate-100 px-8 py-5">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-8">
         <div class="flex items-center gap-2">
           <ClipboardListIcon class="h-5 w-5 text-brand-600" />
           <h2 class="font-display text-lg font-extrabold text-slate-900">Mes dernières commandes</h2>
         </div>
         <RouterLink
           to="/orders"
-          class="flex items-center gap-1.5 text-xs font-bold text-brand-600 transition hover:text-brand-700"
+          class="flex items-center gap-1.5 whitespace-nowrap py-1.5 text-xs font-bold text-brand-600 transition hover:text-brand-700"
         >
           Voir tout
           <ArrowRightIcon class="h-3.5 w-3.5" />
@@ -78,7 +78,7 @@
         <div
           v-for="order in recentOrders"
           :key="order.id"
-          class="group flex flex-col gap-4 px-8 py-5 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+          class="group flex flex-col gap-4 px-5 py-5 sm:px-8 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
         >
           <!-- Left: ID + date + items summary -->
           <div class="flex items-start gap-4">
@@ -87,7 +87,7 @@
             </div>
             <div>
               <p class="text-sm font-extrabold text-slate-900">
-                Commande <span class="font-mono text-brand-700">#{{ order.id.slice(-8).toUpperCase() }}</span>
+                Commande <span class="font-mono text-brand-700">{{ orderLabel(order) }}</span>
               </p>
               <p class="mt-0.5 text-xs text-slate-500">{{ formatDate(order.createdAt) }}</p>
               <p class="mt-1.5 text-xs font-medium text-slate-500">
@@ -99,7 +99,7 @@
           <!-- Right: status + total -->
           <div class="flex items-center justify-between gap-6 sm:flex-col sm:items-end sm:justify-center">
             <span
-              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider"
+              class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider"
               :class="statusClass(order.status)"
             >
               <component :is="statusIcon(order.status)" class="h-3 w-3" />
@@ -136,6 +136,7 @@
 </template>
 
 <script setup lang="ts">
+import { orderLabel } from '../../utils/orders';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import {

@@ -63,7 +63,6 @@
                 <MailIcon class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <input :value="auth.user?.email" type="email" disabled 
                        class="w-full rounded-xl border border-slate-200 bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-500 cursor-not-allowed" />
-                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Vérifié</span>
               </div>
             </div>
             <div class="space-y-1.5">
@@ -86,7 +85,7 @@
         </div>
 
         <div>
-          <div class="mb-6 flex items-center justify-between">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-xs font-bold uppercase tracking-widest text-slate-500">Adresses de livraison</h2>
             <button
               type="button"
@@ -110,13 +109,13 @@
                 </button>
               </div>
               <div class="grid gap-4 md:grid-cols-2">
-                <input v-model="address.label" type="text" placeholder="Libellé" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
-                <input v-model="address.phone" type="tel" placeholder="Téléphone" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
-                <input v-model="address.line1" type="text" placeholder="Adresse complète" class="md:col-span-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
-                <input v-model="address.line2" type="text" placeholder="Complément d'adresse" class="md:col-span-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
-                <input v-model="address.city" type="text" placeholder="Ville" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
-                <input v-model="address.region" type="text" placeholder="Région" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
-                <input v-model="address.country" type="text" placeholder="Pays" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.label" type="text" placeholder="Libellé" class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.phone" type="tel" placeholder="Téléphone" class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.line1" type="text" placeholder="Adresse complète" class="w-full min-w-0 md:col-span-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.line2" type="text" placeholder="Complément d'adresse" class="w-full min-w-0 md:col-span-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.city" type="text" placeholder="Ville" class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.region" type="text" placeholder="Région" class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
+                <input v-model="address.country" type="text" placeholder="Pays" class="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand-500" />
                 <label class="flex items-center gap-2 text-sm font-medium text-slate-600">
                   <input
                     type="radio"
@@ -132,7 +131,7 @@
         </div>
 
         <div class="flex items-center justify-between border-t border-slate-100 pt-8">
-           <div v-if="success" class="flex items-center gap-2 text-emerald-600 text-sm font-bold">
+           <div v-if="success" class="flex items-center gap-2 text-emerald-700 text-sm font-bold">
               <CheckCircle2Icon class="h-4 w-4" />
               Profil mis à jour !
            </div>

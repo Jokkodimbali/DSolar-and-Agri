@@ -58,7 +58,7 @@
             <input
               type="email"
               placeholder="votre@email.com"
-              class="rounded-xl border border-slate-800 bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-brand-500 focus:bg-slate-800"
+              class="rounded-xl border border-slate-800 bg-slate-800/60 px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition focus:border-brand-500 focus:bg-slate-800"
             />
             <button
               type="submit"
@@ -76,9 +76,9 @@
           &copy; {{ new Date().getFullYear() }} D-Solar and Agri. Tous droits réservés.
         </p>
         <div class="flex items-center gap-6">
-          <RouterLink to="/privacy" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Vie privée</RouterLink>
-          <RouterLink to="/terms" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">CGU</RouterLink>
-          <RouterLink to="/legal" class="text-[10px] font-bold uppercase tracking-widest text-slate-600 transition hover:text-slate-400">Mentions légales</RouterLink>
+          <RouterLink to="/privacy" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 transition hover:text-white">Vie privée</RouterLink>
+          <RouterLink to="/terms" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 transition hover:text-white">CGU</RouterLink>
+          <RouterLink to="/legal" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 transition hover:text-white">Mentions légales</RouterLink>
         </div>
       </div>
     </div>

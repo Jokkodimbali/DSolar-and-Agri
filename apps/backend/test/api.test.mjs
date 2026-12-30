@@ -191,6 +191,25 @@ test('le statut et la facture suivent l’ERP ; le stock publié tient compte de
   assert.equal(await stockOf(ERP), 4, 'l’ERP tient désormais compte de la commande');
 });
 
+test('les catégories viennent des seuls produits publiés par l’ERP', async () => {
+  await prisma.productCategoryOption.create({ data: { name: 'Catégorie fantôme' } });
+  await addProduct(PANEL, 1);
+  await addProduct('33333333-3333-4333-8333-333333333333', 1, { category: 'retirée', isApproved: false });
+  const list = (await call('GET', '/products/categories')).data;
+  assert.ok(list.includes('panel'));
+  assert.ok(!list.includes('Catégorie fantôme'), String(list));
+  assert.ok(!list.includes('retirée'), String(list));
+});
+
+test('la notification de commande porte le numéro de devis de l’ERP', async () => {
+  await addProduct(PANEL, 5);
+  const buyer = await customer('numero@example.com');
+  const order = (await orderFor(buyer.accessToken)).data;
+  const log = await prisma.notificationLog.findFirst({ where: { orderId: order.id, type: 'order.created.customer' } });
+  assert.match(log.message, new RegExp(order.erpNumber), log.message);
+  assert.doesNotMatch(log.message, new RegExp(order.id), log.message);
+});
+
 test('produits, commandes, paiements, utilisateurs et mot de passe oublié ne se gèrent plus ici', async () => {
   const token = await admin();
   await addProduct(PANEL, 1);
