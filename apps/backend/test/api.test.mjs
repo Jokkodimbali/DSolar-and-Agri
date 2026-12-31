@@ -109,7 +109,7 @@ before(async () => {
         if (erp.refuse) { res.statusCode = erp.refuse.status; return res.end(JSON.stringify({ message: erp.refuse.message })); }
         erp.received.push(JSON.parse(body));
         const ref = `ref-${erp.received.length}`;
-        erp.state[ref] = { reference: ref, number: `PF-000${erp.received.length}`, status: 'pending', reserved: false, invoiceNumber: null };
+        erp.state[ref] = { reference: ref, number: `PF-000${erp.received.length}`, status: 'pending', paymentStatus: 'pending', reserved: false, invoiceNumber: null };
         return res.end(JSON.stringify(erp.state[ref]));
       }
       if (!erp.state[reference]) { res.statusCode = 404; return res.end('{}'); }
@@ -228,9 +228,10 @@ test('le statut et la facture suivent l’ERP ; le stock publié tient compte de
   await sync();
   assert.equal(await stockOf(ERP), 3, 'la commande pas encore validée reste retirée du stock publié');
   const state = Object.values(erp.state).at(-1);
-  Object.assign(state, { status: 'delivered', reserved: true, invoiceNumber: 'FAC-2026-00001' });
+  Object.assign(state, { status: 'delivered', paymentStatus: 'paid', reserved: true, invoiceNumber: 'FAC-2026-00001' });
   const mine = (await call('GET', '/orders/mine', null, buyer.accessToken)).data.data[0];
   assert.equal(mine.status, 'delivered');
+  assert.equal(mine.paymentStatus, 'paid');
   assert.equal(mine.erpInvoiceNumber, 'FAC-2026-00001');
   await sync();
   assert.equal(await stockOf(ERP), 4, 'l’ERP tient désormais compte de la commande');

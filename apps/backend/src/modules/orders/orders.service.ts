@@ -206,6 +206,7 @@ function fromErp(state: ErpOrderState): Prisma.OrderUpdateInput {
     erpNumber: state.number,
     erpReserved: state.reserved,
     erpInvoiceNumber: state.invoiceNumber,
+    paymentStatus: state.paymentStatus,
     status: state.status,
   };
 }
