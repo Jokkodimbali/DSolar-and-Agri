@@ -4,6 +4,7 @@ export type ErpOrderState = {
   reference: string;
   number: string;
   status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
+  paymentStatus: 'pending' | 'partially_paid' | 'paid';
   reserved: boolean;
   invoiceNumber: string | null;
 };
