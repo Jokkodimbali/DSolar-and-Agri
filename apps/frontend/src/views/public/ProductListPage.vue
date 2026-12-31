@@ -142,6 +142,7 @@
                     <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-[10px] font-bold text-brand-600 uppercase tracking-wider">{{ categoryLabel(product.category) }}</span>
                     <h3 class="mt-1.5 text-base font-bold text-slate-900 group-hover:text-brand-600 transition truncate">{{ product.name }}</h3>
                     <p v-if="product.wattage" class="text-xs text-slate-500 mt-1">{{ product.wattage }}W</p>
+                    <p v-if="!isKitProduct(product) && !product.inStock" class="text-xs text-slate-500 mt-1">Sur commande</p>
                   </div>
                   <p
                     v-if="!isKitProduct(product)"
@@ -153,7 +154,15 @@
                     Prix sur devis selon besoin, installation et secteur
                   </p>
                 </div>
-                <div class="mt-3 flex items-center gap-3">
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                  <button
+                    v-if="!isKitProduct(product)"
+                    type="button"
+                    @click="order(product)"
+                    class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700 transition"
+                  >
+                    Commander
+                  </button>
                   <RouterLink
                     :to="`/products/${product.id}`"
                     class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700 transition"
@@ -259,8 +268,10 @@ import {
   getProductWhatsAppUrl,
   isKitProduct,
 } from '../../utils/product-quotes';
+import { useOrderProduct } from '../../utils/order';
 
 const settingsStore = useSettingsStore();
+const order = useOrderProduct();
 const route = useRoute();
 
 const loading = ref(false);

@@ -77,13 +77,13 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       unitPrice: Number(product.price),
       ...(product.taxRate === null ? {} : { taxRate: product.taxRate }),
     }));
-    const order = await this.save(userId, items, dto.shippingAddress);
+    const { order, taken } = await this.save(userId, items, dto.shippingAddress);
 
     try {
       await this.send(order, customer, lines);
     } catch (error) {
       // Refusée ou non reçue par l'ERP : la commande n'existe pas.
-      await this.discard(order.id, items);
+      await this.discard(order.id, taken);
       throw error;
     }
 
@@ -147,14 +147,19 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return this.prisma.$transaction(async (tx) => {
       // La condition « stock >= quantité » est évaluée par la base : deux
       // commandes simultanées ne peuvent pas vendre la même unité.
+      const taken: OrderItem[] = [];
       for (const item of items) {
         const { count } = await tx.product.updateMany({
           where: { id: item.productId, stock: { gte: item.quantity } },
           data: { stock: { decrement: item.quantity } },
         });
-        if (count === 0) throw new BadRequestException(`Stock insuffisant pour ${item.name}`);
+        if (count) taken.push(item);
+        else if (await tx.product.count({ where: { id: item.productId, stock: { gt: 0 } } })) {
+          throw new BadRequestException(`Stock insuffisant pour ${item.name}`);
+        }
+        // Sinon l'article est épuisé : commande sur devis, rien à retirer du stock.
       }
-      return tx.order.create({
+      const order = await tx.order.create({
         data: {
           customerId,
           items: items as unknown as Prisma.InputJsonValue,
@@ -163,13 +168,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           shippingAddress: shippingAddress ?? null,
         },
       });
+      return { order, taken };
     });
   }
 
-  private async discard(orderId: string, items: OrderItem[]) {
+  private async discard(orderId: string, taken: OrderItem[]) {
     await this.prisma.$transaction([
       this.prisma.order.delete({ where: { id: orderId } }),
-      ...items.map((item) =>
+      ...taken.map((item) =>
         this.prisma.product.updateMany({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } }),
       ),
     ]);
@@ -185,7 +191,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       if (product.category.toLowerCase() === 'kit') {
         throw new BadRequestException(`Le kit ${product.name} est disponible uniquement sur devis.`);
       }
-      if (product.stock < quantity) throw new BadRequestException(`Stock insuffisant pour ${product.name}`);
+      // Un article épuisé se commande sur devis ; un stock partiel ne couvre pas la demande.
+      if (product.stock > 0 && product.stock < quantity) {
+        throw new BadRequestException(`Stock insuffisant pour ${product.name}`);
+      }
       return { product, quantity };
     });
   }

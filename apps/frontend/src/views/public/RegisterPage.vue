@@ -150,6 +150,7 @@ import {
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
+import { useCartStore } from '../../stores/cart';
 import { extractApiErrorMessage } from '../../utils/api';
 import {
   hasMinTrimmedLength,
@@ -209,7 +210,7 @@ const submit = async () => {
       country: form.country.trim() || undefined,
     });
     toast.success('Compte créé avec succès. Bienvenue !');
-    void router.push('/dashboard');
+    void router.push(useCartStore().items.length ? '/cart' : '/dashboard');
   } catch (err: unknown) {
     errorMsg.value = extractApiErrorMessage(
       err,
