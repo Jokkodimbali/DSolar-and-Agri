@@ -106,10 +106,7 @@
                   class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100"
                 >
                   <option value="">Choisir un sujet</option>
-                  <option value="question">Question sur un produit</option>
-                  <option value="order">Problème de commande</option>
-                  <option value="partnership">Partenariat</option>
-                  <option value="other">Autre</option>
+                  <option v-for="(label, value) in CONTACT_SUBJECTS" :key="value" :value="value">{{ label }}</option>
                 </select>
               </div>
             </div>
@@ -232,6 +229,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
+import { CONTACT_SUBJECTS } from '../../constants/contact';
 import { submitContactForm } from '../../services/contact';
 import { useSettingsStore } from '../../stores/settings';
 import {

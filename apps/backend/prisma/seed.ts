@@ -1,5 +1,13 @@
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { join } from 'node:path';
+
+// Les variables SUPERADMIN_* peuvent venir de apps/backend/.env ; l'environnement reste prioritaire.
+try {
+  process.loadEnvFile(join(__dirname, '..', '.env'));
+} catch {
+  // Pas de fichier .env : seules les variables d'environnement comptent.
+}
 
 const prisma = new PrismaClient();
 

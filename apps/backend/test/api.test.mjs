@@ -70,6 +70,12 @@ const orderFor = (token, productId = PANEL, quantity = 1) =>
   call('POST', '/orders', { items: [{ productId, quantity }], shippingAddress: 'Passy, face au grand marché' }, token, nextIp());
 const stockOf = async (id) => (await prisma.product.findUnique({ where: { id } })).stock;
 
+// Rejoue une migration de données sur une base qui porte déjà des valeurs.
+async function applyMigration(name) {
+  const sql = readFileSync(`${root}prisma/migrations/${name}/migration.sql`, 'utf8');
+  for (const statement of sql.replace(/--.*$/gm, '').split(';').map((part) => part.trim()).filter(Boolean)) await prisma.$executeRawUnsafe(statement);
+}
+
 async function startApi(port, env = {}) {
   apis.push(spawn('node', [`${root}dist/main.js`], {
     cwd: tmpdir(), // aucun .env du projet n'est chargé
@@ -351,7 +357,27 @@ test('l’identité publiée est celle de D-Solar ERP', async () => {
 
   // La base déjà en ligne porte les anciennes valeurs : la migration les corrige.
   await prisma.companySettings.update({ where: { id: 'default' }, data: { legalName: 'D-SOLAR AND AGRI', capital: '10 millions de FCFA', email: 'ibrahima_dia@outlook.com' } });
-  const sql = readFileSync(`${root}prisma/migrations/20261230000300_company_identity_from_erp/migration.sql`, 'utf8');
-  for (const statement of sql.replace(/--.*$/gm, '').split(';').map((part) => part.trim()).filter(Boolean)) await prisma.$executeRawUnsafe(statement);
+  await applyMigration('20261230000300_company_identity_from_erp');
   assert.deepEqual(await identity(), expected);
+});
+
+test('la forme « Sarl » saisie à la main devient « SUARL »', async () => {
+  // Valeurs relevées sur le site en ligne, double espace compris.
+  await prisma.companySettings.update({ where: { id: 'default' }, data: { legalName: 'D-Solar and Agri  Sarl', capital: '1 millions de FCFA' } });
+  await applyMigration('20261231000100_company_legal_form_suarl');
+  await applyMigration('20261231000100_company_legal_form_suarl');
+  const { legalName, capital } = (await call('GET', '/settings/company')).data;
+  assert.deepEqual({ legalName, capital }, { legalName: 'D-Solar and Agri SUARL', capital: '1 million de FCFA' });
+});
+
+test('la commande d’initialisation crée le compte administrateur et change son mot de passe', async () => {
+  const email = 'initial@example.com';
+  const seed = (password) => execFileSync('npm', ['run', 'prisma:seed'], {
+    cwd: root, env: { ...process.env, DATABASE_URL: DB, SUPERADMIN_EMAIL: email, SUPERADMIN_PASSWORD: password }, stdio: 'ignore',
+  });
+  seed('premier-mot-de-passe');
+  assert.equal((await login(email, 'premier-mot-de-passe')).status, 201);
+  seed('second-mot-de-passe');
+  assert.equal((await login(email, 'second-mot-de-passe')).status, 201);
+  assert.equal((await prisma.user.findUnique({ where: { email } })).role, 'admin');
 });

@@ -1,3 +1,4 @@
+import { CONTACT_SUBJECTS } from '../constants/contact';
 import { api } from '../lib/axios';
 import type { ContactMessage } from '../types/models';
 import { asApiRecord } from '../utils/api';
@@ -20,7 +21,7 @@ const normalizeContactMessage = (raw: unknown): ContactMessage => {
     id: String(record.id ?? ''),
     name: String(record.name ?? ''),
     email: String(record.email ?? ''),
-    subject: String(record.subject ?? ''),
+    subject: CONTACT_SUBJECTS[String(record.subject)] ?? String(record.subject ?? ''),
     message: String(record.message ?? ''),
     createdAt: String(record.createdAt ?? ''),
   };
