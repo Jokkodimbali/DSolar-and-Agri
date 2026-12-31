@@ -71,12 +71,12 @@
           <div class="flex gap-3">
           <button
             type="button"
-            @click="addToCart"
-            :disabled="!productState || !product.inStock"
+            @click="order(product)"
+            :disabled="!productState"
             class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 py-4 text-sm sm:px-6 font-bold text-white transition hover:bg-brand-700 shadow-lg shadow-brand-100 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600 disabled:shadow-none"
           >
             <ShoppingCartIcon class="h-5 w-5" />
-            {{ productState && !product.inStock ? 'Rupture de stock' : 'Ajouter au panier' }}
+            Commander
           </button>
           <button
             @click="toggleFavorite"
@@ -89,6 +89,9 @@
             <HeartIcon class="h-6 w-6" :class="isFav ? 'fill-current text-rose-500' : ''" />
           </button>
           </div>
+          <p v-if="productState && !product.inStock" class="text-center text-xs font-medium text-slate-600">
+            Article épuisé : votre commande est prise sur devis, puis confirmée par notre équipe.
+          </p>
           <a
             :href="productWhatsAppUrl"
             target="_blank"
@@ -342,7 +345,7 @@ import {
 } from 'lucide-vue-next';
 import { fetchProduct } from '../../services/products';
 import { fetchReviewsByProduct, submitReview as postReview } from '../../services/reviews';
-import { useCartStore } from '../../stores/cart';
+import { useOrderProduct } from '../../utils/order';
 import { useFavoritesStore } from '../../stores/favorites';
 import { useAuthStore } from '../../stores/auth';
 import { useSettingsStore } from '../../stores/settings';
@@ -363,7 +366,7 @@ import {
 
 const route = useRoute();
 const router = useRouter();
-const cart = useCartStore();
+const order = useOrderProduct();
 const favorites = useFavoritesStore();
 const auth = useAuthStore();
 const settingsStore = useSettingsStore();
@@ -460,17 +463,6 @@ const showPdfIframe = computed(() => !isCloudinaryRawPdf.value && !isCloudinaryI
 watch(documentationUrl, () => {
   pdfPreviewFailed.value = false;
 });
-
-const addToCart = () => {
-  cart.add({
-    id: product.value.id,
-    name: product.value.name,
-    price: product.value.price,
-    image: product.value.image ?? undefined,
-    quantity: 1,
-  });
-  toast.success(`${product.value.name} ajouté au panier.`);
-};
 
 const toggleFavorite = () => {
   favorites.toggle({

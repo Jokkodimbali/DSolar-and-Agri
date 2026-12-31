@@ -35,7 +35,7 @@
           {{ product.name }}
         </h3>
         <p class="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-          Neuf · Garanti
+          Neuf · Garanti<template v-if="!isKit && product.inStock === false"> · Sur commande</template>
         </p>
       </RouterLink>
 
@@ -55,18 +55,7 @@
           </p>
         </div>
 
-        <a
-          v-if="!isKit"
-          :href="productWhatsAppUrl"
-          target="_blank"
-          rel="noopener"
-          title="Contacter par WhatsApp"
-          class="flex h-10 items-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:bg-emerald-800 active:scale-95"
-        >
-          <MessageCircleIcon class="h-4 w-4" />
-          <span class="text-[11px] font-extrabold">WhatsApp</span>
-        </a>
-        <div v-else class="flex gap-2">
+        <div v-if="isKit" class="flex gap-2">
           <a
             :href="whatsAppQuoteUrl"
             target="_blank"
@@ -87,6 +76,27 @@
           </a>
         </div>
       </div>
+
+      <div v-if="!isKit" class="mt-3 flex gap-2">
+        <button
+          type="button"
+          @click="order(product)"
+          class="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 active:scale-95"
+        >
+          <ShoppingCartIcon class="h-4 w-4" />
+          Commander
+        </button>
+        <a
+          :href="productWhatsAppUrl"
+          target="_blank"
+          rel="noopener"
+          title="Contacter par WhatsApp"
+          aria-label="Contacter par WhatsApp"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm transition hover:bg-emerald-800 active:scale-95"
+        >
+          <MessageCircleIcon class="h-4 w-4" />
+        </a>
+      </div>
     </div>
   </article>
 </template>
@@ -103,6 +113,7 @@ import {
   BoxIcon,
   MailIcon,
   MessageCircleIcon,
+  ShoppingCartIcon,
 } from 'lucide-vue-next';
 import { useSettingsStore } from '../stores/settings';
 import type { Product } from '../types/models';
@@ -113,15 +124,18 @@ import {
   getProductWhatsAppUrl,
   isKitProduct,
 } from '../utils/product-quotes';
+import { useOrderProduct } from '../utils/order';
 
 const props = defineProps<{
   product: Pick<
     Product,
     'id' | 'name' | 'category' | 'price' | 'wattage' | 'image'
-  >;
+  > &
+    Partial<Pick<Product, 'inStock'>>;
 }>();
 
 const settingsStore = useSettingsStore();
+const order = useOrderProduct();
 const isKit = computed(() => isKitProduct(props.product));
 const productWhatsAppUrl = computed(() =>
   getProductWhatsAppUrl(props.product.name, settingsStore.company.whatsapp),

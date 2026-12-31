@@ -188,12 +188,32 @@ test('sans liaison avec l’ERP, la commande est refusée au lieu de se perdre',
   assert.equal(await stockOf(PANEL), 5);
 });
 
-test('le stock ne devient jamais négatif', async () => {
+test('le stock ne devient jamais négatif, même en commandes simultanées', async () => {
   await addProduct(PANEL, 1);
   const buyer = await customer('stock@example.com');
   const results = await Promise.all(Array.from({ length: 8 }, () => orderFor(buyer.accessToken)));
-  assert.equal(results.filter((r) => r.status === 201).length, 1);
+  // Une prend la dernière unité, les autres deviennent des commandes sur devis.
+  assert.deepEqual(results.map((r) => r.status), Array(8).fill(201));
   assert.equal(await stockOf(PANEL), 0);
+});
+
+test('un article épuisé se commande sur devis ; un stock partiel insuffisant reste refusé', async () => {
+  await addProduct(PANEL, 0);
+  const buyer = await customer('sur-commande@example.com');
+  const ordered = await orderFor(buyer.accessToken, PANEL, 2);
+  assert.equal(ordered.status, 201, JSON.stringify(ordered.data));
+  assert.equal(erp.received.at(-1).lines[0].quantity, 2);
+  assert.equal(await stockOf(PANEL), 0);
+
+  // Refusée par l’ERP : rien n’avait été retiré du stock, rien n’est rendu.
+  erp.refuse = { status: 409, message: 'Stock insuffisant pour « Panneau 300W ».' };
+  assert.equal((await orderFor(buyer.accessToken, PANEL, 2)).status, 409);
+  erp.refuse = null;
+  assert.equal(await stockOf(PANEL), 0);
+
+  await addProduct(PANEL, 1);
+  assert.equal((await orderFor(buyer.accessToken, PANEL, 2)).status, 400);
+  assert.equal(await stockOf(PANEL), 1);
 });
 
 test('le statut et la facture suivent l’ERP ; le stock publié tient compte des commandes en attente', async () => {

@@ -95,6 +95,7 @@ import {
 } from 'lucide-vue-next';
 import { useAuthStore } from '../../stores/auth';
 import { useToastStore } from '../../stores/toast';
+import { useCartStore } from '../../stores/cart';
 import { extractApiErrorMessage } from '../../utils/api';
 import { hasMinTrimmedLength, isValidEmail } from '../../utils/validation';
 
@@ -129,7 +130,8 @@ const submit = async () => {
       password: form.password,
     });
     toast.success('Connexion réussie. Bienvenue !');
-    void router.push(auth.user?.role === 'admin' ? '/admin' : '/dashboard');
+    const home = useCartStore().items.length ? '/cart' : '/dashboard';
+    void router.push(auth.user?.role === 'admin' ? '/admin' : home);
   } catch (err: unknown) {
     errorMsg.value = extractApiErrorMessage(
       err,
