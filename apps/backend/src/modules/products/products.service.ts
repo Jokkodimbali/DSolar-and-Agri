@@ -24,14 +24,14 @@ export class ProductsService {
     private readonly prisma: PrismaService,
   ) {}
 
-  async erpSyncHealth(): Promise<{ ready: true; version: 1; taxRate: true }> {
+  async erpSyncHealth(): Promise<{ ready: true; version: 1; taxRate: true; sheets: true }> {
     await Promise.all([
       this.prisma.product.findFirst({
         select: { id: true, sku: true },
       }),
       this.prisma.productCategoryOption.findFirst({ select: { id: true } }),
     ]);
-    return { ready: true, version: 1, taxRate: true };
+    return { ready: true, version: 1, taxRate: true, sheets: true };
   }
 
   async syncErpProduct(id: string, dto: SyncErpProductDto) {
