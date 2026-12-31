@@ -32,8 +32,16 @@ export class CloudinaryService {
   }
 
   getErpProductUploadSignature(erpProductId: string) {
+    return this.signStableUpload(`erp-products/erp-product-${erpProductId}`);
+  }
+
+  /** Identifiant distinct de la photo : la fiche PDF ne doit pas l’écraser. */
+  getErpSheetUploadSignature(erpProductId: string) {
+    return this.signStableUpload(`erp-sheets/erp-sheet-${erpProductId}`);
+  }
+
+  private signStableUpload(publicId: string) {
     const timestamp = Math.round(Date.now() / 1000);
-    const publicId = `erp-products/erp-product-${erpProductId}`;
     const access_mode = 'public';
     const overwrite = true;
     const cloudName = this.configService.get<string>('CLOUDINARY_CLOUD_NAME');

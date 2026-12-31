@@ -29,4 +29,11 @@ export class CloudinaryController {
   ) {
     return this.cloudinaryService.getErpProductUploadSignature(erpProductId);
   }
+
+  @Get('signature/erp-sheet/:erpProductId')
+  getErpSheetSignature(
+    @Param('erpProductId', ParseUUIDPipe) erpProductId: string,
+  ) {
+    return this.cloudinaryService.getErpSheetUploadSignature(erpProductId);
+  }
 }

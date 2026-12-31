@@ -126,6 +126,7 @@ before(async () => {
     JWT_ACCESS_EXPIRES_IN: '15m', JWT_REFRESH_EXPIRES_IN: '7d',
     FRONTEND_URL: 'https://site.test', CORS_ORIGINS: 'https://site.test', TRUST_PROXY_HOPS: '1',
     ERP_API_URL: `${fakeUrl}/erp`, ERP_SITE_KEY: 'k'.repeat(32),
+    CLOUDINARY_CLOUD_NAME: 'essai', CLOUDINARY_API_KEY: 'essai', CLOUDINARY_API_SECRET: 'essai',
     EMAIL_API_KEY: 'mail-test', EMAIL_API_URL: `${fakeUrl}/email`, EMAIL_FROM: 'contact@site.test',
     ADMIN_NOTIFICATION_EMAIL: 'gerant@site.test',
     TWILIO_ACCOUNT_SID: '', TWILIO_AUTH_TOKEN: '', TWILIO_FROM_PHONE: '',
@@ -233,6 +234,17 @@ test('le statut et la facture suivent l’ERP ; le stock publié tient compte de
   assert.equal(mine.erpInvoiceNumber, 'FAC-2026-00001');
   await sync();
   assert.equal(await stockOf(ERP), 4, 'l’ERP tient désormais compte de la commande');
+});
+
+test('l’ERP peut envoyer la fiche technique d’un produit, pas un client', async () => {
+  const token = await admin();
+  assert.equal((await call('GET', '/products/integrations/erp/health', null, token)).data.sheets, true);
+  const res = await call('GET', `/cloudinary/signature/erp-sheet/${ERP}`, null, token);
+  assert.equal(res.status, 200, JSON.stringify(res.data));
+  assert.equal(res.data.publicId, `erp-sheets/erp-sheet-${ERP}`);
+  assert.equal(res.data.overwrite, true);
+  const buyer = await customer('fiche@example.com');
+  assert.equal((await call('GET', `/cloudinary/signature/erp-sheet/${ERP}`, null, buyer.accessToken)).status, 403);
 });
 
 test('la facture émise après la livraison apparaît sur le site', async () => {
